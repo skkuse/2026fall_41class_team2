@@ -1,0 +1,12 @@
+# 2019학번 졸업 규칙. 값은 README 부록 A에서만 옮긴다.
+admission_year: 2019
+extends: [_parts/major_2016_2020.yaml, _parts/liberal_2017_2019.yaml, _parts/eval_2017_2021.yaml, _parts/common_2016_2019.yaml]
+curriculum: null
+total_credits: {required: 130, article: "2026 학사제도 안내 p.44 「2016~2020학번 학과별 전공학점 이수기준표」 소프트웨어학과 수료학점 130", source: guide2026}
+free_area: {article: "2026 학사제도 안내 p.44 「2016~2020학번 학과별 전공학점 이수기준표」 수료학점 130 중 전공·교양·DS 기준을 뺀 나머지는 자유선택", source: guide2026}
+max_credits_per_semester: {normal: 18, honors: 21, article: "2026 학사제도 안내 p.64 「학사과정 학기당 수강신청 가능 학점」 소프트웨어계열 18학점, 성적우수자 3학점 추가", source: guide2026}
+sources:
+  guide2026: "https://www.skku.edu/skku/edu/bachelor/ca_de_schedule01.do"
+  dept_require: "https://cse.skku.edu/cse/dept_require.do"
+  dept_terms: "https://cse.skku.edu/_res/cse/etc/cse_com_grad_evaluation_terms_250601.pdf"
+  dept_roadmap: "https://cse.skku.edu/cse/dept_roadmap.do"

@@ -1,0 +1,40 @@
+# 매시 17분(UTC): ics-sync. UTC 시각이 3의 배수인 회차에는 이어서 crawl --group=frequent → process (README 11.2)
+name: pipeline-hourly
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+concurrency:
+  group: pipeline-${{ github.workflow }}
+  cancel-in-progress: false
+jobs:
+  run:
+    if: vars.HOSTING_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      DATABASE_URL_PIPELINE: ${{ secrets.DATABASE_URL_PIPELINE }}
+      DATABASE_URL_AGENT: ${{ secrets.DATABASE_URL_AGENT }}
+      ICS_ENCRYPTION_KEY: ${{ secrets.ICS_ENCRYPTION_KEY }}
+      ANON_ID_SECRET: ${{ secrets.ANON_ID_SECRET }}
+      ADMIN_EMAILS: ${{ secrets.ADMIN_EMAILS }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      LLM_MODE: live
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - run: uv sync --frozen --all-extras --no-dev
+      - run: uv run python -m skkey.pipeline ics-sync
+      - name: crawl + process (3시간마다)
+        run: |
+          if [ $(( $(date -u +%H) % 3 )) -eq 0 ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            uv run python -m skkey.pipeline crawl --group=frequent
+            uv run python -m skkey.pipeline process
+          else
+            echo "이번 회차는 수집하지 않음"
+          fi

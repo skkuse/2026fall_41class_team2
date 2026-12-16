@@ -1,0 +1,12 @@
+# Windows에서 받아도 셸 스크립트·설정 파일이 LF로 유지되게 한다(CRLF면 bash·docker가 실패).
+* text=auto
+*.sh text eol=lf
+*.py text eol=lf
+*.sql text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+Dockerfile* text eol=lf
+
+# i-Campus 스냅숏은 원본 그대로(CRLF) 보관한다(시험이 CRLF를 기대).
+*.ics -text
+evaluation/deadlines/*.csv -text

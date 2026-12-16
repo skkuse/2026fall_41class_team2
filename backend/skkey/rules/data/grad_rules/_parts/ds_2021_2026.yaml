@@ -1,0 +1,6 @@
+areas:
+  - {id: ds, name: DS 교육과정, group: ds, required_credit: 9, article: "2026 학사제도 안내 p.35 「DS 교육과정」 2021~2026학번 소프트웨어계열 프로그래밍기초와실습 3 + 공학컴퓨터프로그래밍 3 + 데이터분석과AI기초 3 (공통 필수, 2학년부터)", source: guide2026}
+required_courses:
+  - {code: TBD-DS01, area: ds, article: "2026 학사제도 안내 p.35 「DS 교육과정」 공통 필수: 프로그래밍기초와실습 3", source: guide2026}
+  - {code: TBD-DS02, area: ds, article: "2026 학사제도 안내 p.35 「DS 교육과정」 공통 필수: 공학컴퓨터프로그래밍 3", source: guide2026}
+  - {code: TBD-DS03, area: ds, article: "2026 학사제도 안내 p.35 「DS 교육과정」 공통 필수: 데이터분석과AI기초 3 (2학년부터)", source: guide2026}

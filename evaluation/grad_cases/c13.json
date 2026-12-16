@@ -1,0 +1,90 @@
+{
+ "id": "c13",
+ "note": "2020 영역 단위",
+ "admission_year": 2020,
+ "records": [
+  {
+   "credit": 27,
+   "area": "major_key"
+  },
+  {
+   "credit": 20,
+   "area": "major_general"
+  },
+  {
+   "credit": 14,
+   "area": "major_lab"
+  },
+  {
+   "credit": 2,
+   "area": "lib_leadership"
+  },
+  {
+   "credit": 3,
+   "area": "lib_classics"
+  },
+  {
+   "credit": 4,
+   "area": "lib_comm"
+  },
+  {
+   "credit": 3,
+   "area": "lib_creative"
+  },
+  {
+   "credit": 6,
+   "area": "lib_global"
+  },
+  {
+   "credit": 3,
+   "area": "lib_human"
+  },
+  {
+   "credit": 3,
+   "area": "lib_society"
+  },
+  {
+   "credit": 3,
+   "area": "lib_nature"
+  },
+  {
+   "credit": 18,
+   "area": "lib_science"
+  },
+  {
+   "credit": 10,
+   "area": "free"
+  }
+ ],
+ "evaluations": {},
+ "expected": {
+  "areas": {
+   "major_key": 0,
+   "major_general": 4,
+   "major_lab": 0,
+   "major_total": 4,
+   "lib_leadership": 0,
+   "lib_classics": 0,
+   "lib_comm": 0,
+   "lib_creative": 0,
+   "lib_global": 0,
+   "lib_human": 0,
+   "lib_society": 0,
+   "lib_nature": 0,
+   "lib_science": 0,
+   "liberal_total": 0,
+   "total": 14
+  },
+  "required": {},
+  "evaluations": {
+   "research": "unmet",
+   "internship": "unmet",
+   "gpa": "needs_check",
+   "registration": "needs_check",
+   "three_virtues": "unmet",
+   "english_writing": "needs_check"
+  },
+  "ready": false,
+  "total_earned": 116
+ }
+}

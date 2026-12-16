@@ -1,0 +1,5 @@
+areas:
+  - {id: major_key,     name: 전공핵심, group: major, required_credit: 27, article: "2026 학사제도 안내 p.44 「2016~2020학번 학과별 전공학점 이수기준표」 소프트웨어학과 전공핵심 27 (전공핵심 100% 운영)", source: guide2026}
+  - {id: major_general, name: 전공일반, group: major, required_credit: 24, article: "2026 학사제도 안내 p.44 「2016~2020학번 학과별 전공학점 이수기준표」 소프트웨어학과 전공일반 24", source: guide2026}
+  - {id: major_lab,     name: 실험실습, group: major, required_credit: 14, article: "2026 학사제도 안내 p.44 「2016~2020학번 학과별 전공학점 이수기준표」 소프트웨어학과 실험실습 14", source: guide2026}
+  - {id: major_total,   name: 전공 총이수, group: major_total, required_credit: 65, sum_of: [major_key, major_general, major_lab], article: "2026 학사제도 안내 p.44 「2016~2020학번 학과별 전공학점 이수기준표」 소프트웨어학과 전공 총이수학점 65", source: guide2026}

@@ -1,0 +1,99 @@
+{
+ "id": "c14",
+ "note": "2018 영역 단위 졸업 요건 충족",
+ "admission_year": 2018,
+ "records": [
+  {
+   "credit": 27,
+   "area": "major_key"
+  },
+  {
+   "credit": 24,
+   "area": "major_general"
+  },
+  {
+   "credit": 14,
+   "area": "major_lab"
+  },
+  {
+   "credit": 4,
+   "area": "lib_character"
+  },
+  {
+   "credit": 4,
+   "area": "lib_comm"
+  },
+  {
+   "credit": 2,
+   "area": "lib_thinking"
+  },
+  {
+   "credit": 4,
+   "area": "lib_english"
+  },
+  {
+   "credit": 2,
+   "area": "lib_globalculture"
+  },
+  {
+   "credit": 3,
+   "area": "lib_human"
+  },
+  {
+   "credit": 3,
+   "area": "lib_society"
+  },
+  {
+   "credit": 3,
+   "area": "lib_nature"
+  },
+  {
+   "credit": 18,
+   "area": "lib_science"
+  },
+  {
+   "credit": 22,
+   "area": "free"
+  }
+ ],
+ "evaluations": {
+  "research": {
+   "done": true
+  },
+  "internship": {
+   "done": true
+  },
+  "three_virtues": {
+   "done": true
+  }
+ },
+ "expected": {
+  "areas": {
+   "major_key": 0,
+   "major_general": 0,
+   "major_lab": 0,
+   "major_total": 0,
+   "lib_character": 0,
+   "lib_comm": 0,
+   "lib_thinking": 0,
+   "lib_english": 0,
+   "lib_globalculture": 0,
+   "lib_human": 0,
+   "lib_society": 0,
+   "lib_nature": 0,
+   "lib_science": 0,
+   "liberal_total": 0,
+   "total": 0
+  },
+  "required": {},
+  "evaluations": {
+   "research": "met",
+   "internship": "met",
+   "gpa": "needs_check",
+   "registration": "needs_check",
+   "three_virtues": "met"
+  },
+  "ready": true,
+  "total_earned": 130
+ }
+}

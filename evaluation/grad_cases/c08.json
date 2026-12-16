@@ -1,0 +1,97 @@
+{
+ "id": "c08",
+ "note": "2021 영역 단위로 모두 채움(DS 과목 이수는 알 수 없음)",
+ "admission_year": 2021,
+ "records": [
+  {
+   "credit": 33,
+   "area": "major_core"
+  },
+  {
+   "credit": 21,
+   "area": "major_adv"
+  },
+  {
+   "credit": 2,
+   "area": "major_lab"
+  },
+  {
+   "credit": 2,
+   "area": "lib_leadership"
+  },
+  {
+   "credit": 3,
+   "area": "lib_classics"
+  },
+  {
+   "credit": 4,
+   "area": "lib_comm"
+  },
+  {
+   "credit": 3,
+   "area": "lib_creative"
+  },
+  {
+   "credit": 6,
+   "area": "lib_global"
+  },
+  {
+   "credit": 3,
+   "area": "lib_society"
+  },
+  {
+   "credit": 3,
+   "area": "lib_nature"
+  },
+  {
+   "credit": 18,
+   "area": "lib_science"
+  },
+  {
+   "credit": 9,
+   "area": "ds"
+  },
+  {
+   "credit": 23,
+   "area": "free"
+  }
+ ],
+ "evaluations": {
+  "research": {
+   "done": true
+  },
+  "internship": {
+   "done": true
+  },
+  "three_virtues": {
+   "done": true
+  }
+ },
+ "expected": {
+  "areas": {
+   "major_core": 0,
+   "major_adv": 0,
+   "major_lab": 0,
+   "major_total": 0,
+   "lib_balance": 0,
+   "liberal_total": 0,
+   "ds": 0,
+   "total": 0
+  },
+  "required": {
+   "TBD-DS01": "unknown",
+   "TBD-DS02": "unknown",
+   "TBD-DS03": "unknown"
+  },
+  "evaluations": {
+   "research": "met",
+   "internship": "met",
+   "gpa": "needs_check",
+   "registration": "needs_check",
+   "three_virtues": "met",
+   "english_writing": "needs_check"
+  },
+  "ready": false,
+  "total_earned": 130
+ }
+}

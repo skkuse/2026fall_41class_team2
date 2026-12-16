@@ -1,0 +1,101 @@
+{
+ "id": "c02",
+ "note": "2025 1학년 과목 단위 + 교양 영역 단위 섞음",
+ "admission_year": 2025,
+ "records": [
+  {
+   "course_code": "TBD-DS01",
+   "credit": 3,
+   "area": "ds",
+   "semester": "2025-1"
+  },
+  {
+   "course_code": "TBD-DS02",
+   "credit": 3,
+   "area": "ds",
+   "semester": "2025-1"
+  },
+  {
+   "course_code": "SWE2020",
+   "credit": 2,
+   "area": "major_adv",
+   "semester": "2025-1"
+  },
+  {
+   "course_code": "SWE2015",
+   "credit": 3,
+   "area": "major_core",
+   "semester": "2025-2"
+  },
+  {
+   "course_code": "SWE2019",
+   "credit": 3,
+   "area": "major_adv",
+   "semester": "2025-2"
+  },
+  {
+   "credit": 2,
+   "area": "lib_leadership"
+  },
+  {
+   "credit": 4,
+   "area": "lib_comm"
+  },
+  {
+   "credit": 4,
+   "area": "lib_global"
+  },
+  {
+   "credit": 9,
+   "area": "lib_science"
+  }
+ ],
+ "evaluations": {},
+ "expected": {
+  "areas": {
+   "major_core": 18,
+   "major_adv": 28,
+   "major_lab": 2,
+   "major_total": 48,
+   "lib_leadership": 0,
+   "lib_classics": 3,
+   "lib_comm": 0,
+   "lib_creative": 3,
+   "lib_global": 0,
+   "lib_human": 3,
+   "lib_society": 3,
+   "lib_science": 9,
+   "liberal_total": 21,
+   "ds": 3,
+   "total": 97
+  },
+  "required": {
+   "SWE2015": "done",
+   "SWE2001": "missing",
+   "SWE2016": "missing",
+   "SWE3005": "missing",
+   "TBD-DS01": "done",
+   "TBD-DS02": "done",
+   "TBD-DS03": "missing"
+  },
+  "evaluations": {
+   "internship": "unmet",
+   "industry_project": "unmet",
+   "ten_thousand_lines": "unmet",
+   "gpa": "needs_check",
+   "registration": "needs_check",
+   "three_virtues": "unmet",
+   "intl_courses": "needs_check",
+   "english_writing": "needs_check",
+   "writing_required": "needs_check"
+  },
+  "ready": false,
+  "total_earned": 33
+ },
+ "roadmap": {
+  "target": "2029-2",
+  "credits": 18,
+  "expect_success": true,
+  "why": "97학점 → 6개 학기"
+ }
+}

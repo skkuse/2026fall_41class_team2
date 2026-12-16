@@ -1,0 +1,14 @@
+# 바로가기 초기 목록 (README 3.9). 링크 테이블이 비어 있을 때만 싣고, 이후에는 운영자가 관리자 화면에서 고친다.
+links:
+  - {name: "소프트웨어학과 홈페이지", url: "https://cse.skku.edu/cse/index.do"}
+  - {name: "학과 공지사항", url: "https://cse.skku.edu/cse/notice.do"}
+  - {name: "i-Campus", url: "https://canvas.skku.edu/login/canvas"}
+  - {name: "GLS (킹고 포털)", url: "https://kingo.skku.edu/"}
+  - {name: "킹고인포(개설강좌 조회)", url: "https://kingoinfo.skku.edu/gaia/nxui/index.html"}
+  - {name: "학사일정", url: "https://www.skku.edu/skku/edu/bachelor/ca_de_schedule.do"}
+  - {name: "학사제도 안내", url: "https://www.skku.edu/skku/edu/bachelor/ca_de_schedule01.do"}
+  - {name: "학과 졸업요건", url: "https://cse.skku.edu/cse/dept_require.do"}
+  - {name: "학과 교육과정", url: "https://cse.skku.edu/cse/dept_curriculum.do"}
+  - {name: "학과 이수 로드맵", url: "https://cse.skku.edu/cse/dept_roadmap.do"}
+  - {name: "학교 홈페이지 공지", url: "https://www.skku.edu/skku/campus/skk_comm/notice01.do"}
+  - {name: "학술정보관(도서관)", url: "https://lib.skku.edu/"}

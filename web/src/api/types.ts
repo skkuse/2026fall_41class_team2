@@ -1,0 +1,63 @@
+/** 생성 타입(schema.d.ts)의 별칭. 손으로 모양을 정의하지 않는다. */
+import type { components } from './schema';
+
+type S = components['schemas'];
+
+export type Me = S['MeResponse'];
+export type HomeResponse = S['HomeResponse'];
+export type Task = S['TaskOut'];
+export type TaskKind = Task['kind'];
+export type TaskCreate = S['TaskCreate'];
+export type Candidate = S['CandidateOut'];
+export type PlanItem = S['PlanItemOut'];
+export type Plan = S['PlanOut'];
+export type MustKnowItem = S['MustKnowItem'];
+export type Card = S['CardOut'];
+export type Reaction = S['ReactionRequest']['reaction'];
+export type Notice = S['NoticeOut'];
+export type NoticeCategory = Notice['category'];
+export type Posting = S['PostingOut'];
+export type PostingCategory = Posting['category'];
+export type LinkItem = S['LinkOut'];
+export type GradMeta = S['GraduationMetaResponse'];
+export type GradArea = S['GradAreaMeta'];
+export type GradCourse = S['GradCourseMeta'];
+export type GradEvaluation = S['GradEvaluationMeta'];
+export type Transcript = S['TranscriptResponse'];
+export type TranscriptRecordIn = S['TranscriptRecordIn'];
+export type HistoryItem = S['HistoryItem'];
+export type Roadmap = S['Roadmap'];
+export type RoadmapSemester = S['RoadmapSemester'];
+export type RoadmapCourse = S['RoadmapCourse'];
+export type Report = S['ReportOut'];
+export type MemoryItem = S['MemoryItem'];
+export type MemoryCategory = MemoryItem['category'];
+export type MemoryResponse = S['MemoryResponse'];
+export type SettingsResponse = S['SettingsResponse'];
+export type AdminReport = S['AdminReportOut'];
+export type Resolution = S['AdminReportPatch']['resolution'];
+export type AdminNotice = S['AdminNoticeOut'];
+export type AdminNoticeList = S['AdminNoticeListResponse'];
+export type MetricSeries = S['MetricSeries'];
+export type LatencyRow = S['LatencyRow'];
+export type MetricsResponse = S['MetricsResponse'];
+export type ErrorCode = S['ErrorBody']['code'];
+
+// 채팅 SSE (README 8.3)
+export type StatusData = S['StatusData'];
+export type QuestionData = S['QuestionData'];
+export type ResultData = S['ResultData'];
+export type CitationData = S['CitationData'];
+export type Citation = S['Citation'];
+export type NeedsCheckData = S['NeedsCheckData'];
+export type NeedsCheckItem = S['NeedsCheckItem'];
+export type TokenData = S['TokenData'];
+export type MemoryData = S['MemoryData'];
+export type MemoryUpdate = S['MemoryUpdate'];
+export type DoneData = S['DoneData'];
+export type ErrorData = S['ErrorData'];
+export type Diagnosis = S['Diagnosis'];
+export type ClaimCheck = S['ClaimCheck'];
+export type InfeasibleData = S['InfeasibleData'];
+export type ChatEvent = S['ChatEventEnvelope']['event'];
+export type ChatEventName = NonNullable<ChatEvent['event']>;

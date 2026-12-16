@@ -1,0 +1,12 @@
+areas:
+  - {id: lib_character,     name: 성균인성, group: liberal, required_credit: 4, article: "2026 학사제도 안내 p.24 「2016학번 성균교양 이수기준」 성균인성(인성 2, 리더십 2) 4", source: guide2026}
+  - {id: lib_comm,          name: 의사소통, group: liberal, required_credit: 4, article: "2026 학사제도 안내 p.24 「2016학번 성균교양 이수기준」 의사소통 4", source: guide2026}
+  - {id: lib_thinking,      name: 창의와사유, group: liberal, required_credit: 2, article: "2026 학사제도 안내 p.24 「2016학번 성균교양 이수기준」 창의와사유 2", source: guide2026}
+  - {id: lib_swbasic,       name: 소프트웨어기초, group: liberal, required_credit: 4, article: "2026 학사제도 안내 p.24 「2016학번 성균교양 이수기준」 소프트웨어기초 4", source: guide2026}
+  - {id: lib_english,       name: 기본영어, group: liberal, required_credit: 4, article: "2026 학사제도 안내 p.24 「2016학번 성균교양 이수기준」 기본영어 4", source: guide2026}
+  - {id: lib_globalculture, name: 글로벌문화, group: liberal, required_credit: 2, article: "2026 학사제도 안내 p.24 「2016학번 성균교양 이수기준」 글로벌문화 2", source: guide2026}
+  - {id: lib_human,         name: 인간, group: liberal, required_credit: 3, article: "2026 학사제도 안내 p.24 「2016학번 성균교양 이수기준」 인간·사회·자연 각 3", source: guide2026}
+  - {id: lib_society,       name: 사회, group: liberal, required_credit: 3, article: "2026 학사제도 안내 p.24 「2016학번 성균교양 이수기준」 인간·사회·자연 각 3", source: guide2026}
+  - {id: lib_nature,        name: 자연, group: liberal, required_credit: 3, article: "2026 학사제도 안내 p.24 「2016학번 성균교양 이수기준」 인간·사회·자연 각 3", source: guide2026}
+  - {id: lib_science,       name: 기초자연과학, group: liberal, required_credit: 15, article: "2026 학사제도 안내 p.24 「2016학번 성균교양 이수기준」 기초자연과학 15 (기초자연과학 필수 6학점 이수 의무 면제, 자유 수강으로 채움)", source: guide2026}
+  - {id: liberal_total,     name: 교양 합계, group: liberal_total, required_credit: 44, sum_of: [lib_character, lib_comm, lib_thinking, lib_swbasic, lib_english, lib_globalculture, lib_human, lib_society, lib_nature, lib_science], article: "2026 학사제도 안내 p.24 「2016학번 성균교양 이수기준」 소프트웨어학 합계 44", source: guide2026}

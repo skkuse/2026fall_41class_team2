@@ -1,0 +1,4 @@
+evaluations:   # 학교 공통 졸업요건 (코드로 판정할 수 없는 항목) [구현 결정: common 조각으로 분리]
+  - {id: gpa, name: 총 평점평균 2.50 이상, condition: {type: needs_check, detail: "성적을 받지 않으므로 직접 확인하세요"}, article: "2026 학사제도 안내 p.122 「입학연도별 졸업요건」 총 평점평균 2.50 이상", source: guide2026}
+  - {id: registration, name: 8학기 이상 등록, condition: {type: needs_check, detail: "등록 학기 수는 GLS에서 확인하세요"}, article: "2026 학사제도 안내 p.122 「입학연도별 졸업요건」 8학기 이상 등록", source: guide2026}
+  - {id: three_virtues, name: 3품인증, condition: {type: self_report, department_check: false, detail: "인성/글로벌/창의"}, article: "2026 학사제도 안내 p.122 「입학연도별 졸업요건」 3품인증(인성/글로벌/창의)", source: guide2026}

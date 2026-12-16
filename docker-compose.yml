@@ -1,0 +1,280 @@
+# 로컬 개발 환경 전체를 명령 하나로 띄운다 (SRS 3.6.5):  docker compose up
+#   웹 http://localhost:5173 · 인증 코드 메일 http://localhost:54324 · API http://localhost:8000/api/v1/docs
+# 처음에는 이미지 빌드와 데이터 채우기(실제 학교 홈페이지 수집 포함)로 5~10분 걸린다. 그 뒤로는 1분 안에 뜬다.
+# 소스(web/src, backend/skkey)를 저장하면 웹·API가 바로 다시 읽는다. 처음부터 다시: docker compose down -v
+# 안의 비밀번호와 키는 모두 Supabase 로컬 개발용 공개 기본값이다. 운영 값은 Render·GitHub Secrets에만 둔다.
+name: skkey
+
+x-local:
+  jwt-secret: &jwt_secret super-secret-jwt-token-with-at-least-32-characters-long
+  anon-key: &anon_key eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0
+  service-key: &service_key eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EGIM96RAZx35lJzdJsyH-qQwv8Hdp7fsn3W0YpN81IU
+  backend-env: &backend_env
+    APP_ENV: local
+    ALLOWED_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+    SUPABASE_URL: http://gateway:8000
+    SUPABASE_JWT_SECRET: *jwt_secret
+    SUPABASE_SERVICE_ROLE_KEY: *service_key
+    DATABASE_URL_API: postgresql://api_rw:api_rw_local@db:5432/postgres
+    DATABASE_URL_AGENT: postgresql://agent_ro:agent_ro_local@db:5432/postgres
+    DATABASE_URL_PIPELINE: postgresql://pipeline_rw:pipeline_rw_local@db:5432/postgres
+    DATABASE_URL_BACKUP: postgresql://backup_ro:backup_ro_local@db:5432/postgres
+    LLM_MODE: ${LLM_MODE:-fake}
+    OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    AGENT_MODE: ${AGENT_MODE:-inprocess}
+    ADMIN_EMAILS: ${ADMIN_EMAILS:-demo@g.skku.edu,admin-e2e@g.skku.edu}
+    GIT_SHA: local
+
+services:
+  # PostgreSQL (Supabase 이미지: pgvector, auth 스키마, Supabase 역할 포함)
+  db:
+    image: supabase/postgres:17.11.0.004
+    command: postgres -c config_file=/etc/postgresql/postgresql.conf
+    ports:
+      - "54322:5432"
+    environment:
+      POSTGRES_PASSWORD: postgres
+      JWT_SECRET: *jwt_secret
+      JWT_EXP: 3600
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./dev/roles.sql:/docker-entrypoint-initdb.d/init-scripts/99-roles.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-h", "localhost"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+
+  # 로그인 서버 (Supabase Auth = GoTrue). 6자리 인증 코드를 mail로 보낸다
+  auth:
+    image: supabase/gotrue:v2.197.0
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      PORT: 9999
+      API_EXTERNAL_URL: http://localhost:54321
+      GOTRUE_SITE_URL: http://localhost:5173
+      GOTRUE_DB_DRIVER: postgres
+      DATABASE_URL: postgres://supabase_auth_admin:postgres@db:5432/postgres
+      GOTRUE_JWT_SECRET: *jwt_secret
+      GOTRUE_JWT_EXP: 3600
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_DISABLE_SIGNUP: "false"
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_EXTERNAL_PHONE_ENABLED: "false"
+      GOTRUE_MAILER_AUTOCONFIRM: "true"
+      GOTRUE_MAILER_OTP_EXP: 600
+      GOTRUE_MAILER_OTP_LENGTH: 6
+      GOTRUE_MAILER_SUBJECTS_MAGIC_LINK: SKKEY 인증 코드
+      GOTRUE_MAILER_SUBJECTS_CONFIRMATION: SKKEY 인증 코드
+      GOTRUE_MAILER_TEMPLATES_MAGIC_LINK: http://gateway:8000/templates/otp.html
+      GOTRUE_MAILER_TEMPLATES_CONFIRMATION: http://gateway:8000/templates/otp.html
+      GOTRUE_SMTP_HOST: mail
+      GOTRUE_SMTP_PORT: 1025
+      GOTRUE_SMTP_ADMIN_EMAIL: no-reply@skkey.local
+      GOTRUE_SMTP_SENDER_NAME: SKKEY
+      GOTRUE_SMTP_MAX_FREQUENCY: 1s
+      GOTRUE_RATE_LIMIT_EMAIL_SENT: 1000
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:9999/health"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+
+  # 인증 코드 메일함 (실제 메일은 보내지 않는다): http://localhost:54324
+  mail:
+    image: axllent/mailpit:v1.31.3
+    ports:
+      - "54324:8025"
+
+  # Supabase와 같은 주소 모양(/auth/v1)으로 auth를 연다: http://localhost:54321
+  gateway:
+    image: nginx:1.27-alpine
+    depends_on:
+      auth:
+        condition: service_started
+    ports:
+      - "54321:8000"
+    volumes:
+      - ./dev/gateway.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./supabase/templates:/templates:ro
+
+  # supabase/migrations와 seed.sql 중 아직 넣지 않은 것을 넣고 끝난다
+  migrate:
+    image: supabase/postgres:17.11.0.004
+    entrypoint: ["sh", "/dev-scripts/migrate.sh"]
+    depends_on:
+      auth:
+        condition: service_healthy
+    environment:
+      POSTGRES_PASSWORD: postgres
+      PGHOST: db
+    volumes:
+      - ./dev:/dev-scripts:ro
+      - ./supabase:/supabase:ro
+    restart: "no"
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile.dev
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      gateway:
+        condition: service_started
+    ports:
+      - "8000:8000"
+    environment: *backend_env
+    volumes:
+      - ./backend/skkey:/app/skkey
+      - ./backend/scripts:/app/scripts
+      - ./backend/tests:/app/tests
+      - ./backend/seed:/app/seed
+      - ./evaluation:/evaluation:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health', timeout=3).status == 200 else 1)"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # 처음 한 번만 데이터를 채우고 끝난다 (backend/scripts/dev_setup.py)
+  setup:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile.dev
+    command: ["python", "scripts/dev_setup.py"]
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      <<: *backend_env
+      DATABASE_URL_SUPER: postgresql://postgres:postgres@db:5432/postgres
+      API_URL: http://backend:8000/api/v1
+      MAILPIT_URL: http://mail:8025
+      SEMESTER: ${SEMESTER:-2027-1}
+      SETUP_CRAWL: ${SETUP_CRAWL:-1}
+    volumes:
+      - ./backend/skkey:/app/skkey
+      - ./backend/scripts:/app/scripts
+      - ./backend/seed:/app/seed
+      - ./evaluation:/evaluation:ro
+    restart: "no"
+
+  # 백엔드 시험을 CI와 같은 설정으로 돌린다: docker compose run --rm test
+  # 로컬 DB를 같이 쓰므로 시연 데이터가 섞인다. 되돌리려면 docker compose down -v 후 up
+  test:
+    profiles: [test]
+    build:
+      context: .
+      dockerfile: backend/Dockerfile.dev
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    command:
+      - sh
+      - -c
+      - >-
+        ruff check skkey tests && ruff format --check skkey && mypy skkey/rules skkey/contracts && lint-imports &&
+        DATABASE_URL_PIPELINE=$$DATABASE_URL_SUPER python -m skkey.pipeline load-rules &&
+        DATABASE_URL_PIPELINE=$$DATABASE_URL_SUPER python -m skkey.pipeline embed-interests &&
+        pytest -q -p no:cacheprovider
+    environment:
+      APP_ENV: test
+      LLM_MODE: replay
+      AGENT_MODE: inprocess
+      SUPABASE_URL: http://127.0.0.1:9
+      DATABASE_URL_SUPER: postgresql://postgres:postgres@db:5432/postgres
+      DATABASE_URL_API: postgresql://api_rw:api_rw_local@db:5432/postgres
+      DATABASE_URL_AGENT: postgresql://agent_ro:agent_ro_local@db:5432/postgres
+      DATABASE_URL_PIPELINE: postgresql://pipeline_rw:pipeline_rw_local@db:5432/postgres
+      DATABASE_URL_BACKUP: postgresql://backup_ro:backup_ro_local@db:5432/postgres
+    volumes:
+      - ./backend/skkey:/app/skkey
+      - ./backend/scripts:/app/scripts
+      - ./backend/tests:/app/tests
+      - ./backend/seed:/app/seed
+      - ./evaluation:/evaluation:ro
+
+  # 부하 시험 (SRS 3.3: 100명 동시, 홈 P95 3초 이하): docker compose run --rm loadtest
+  # 학생 수·시간 바꾸기: USERS=50 DURATION=1m docker compose run --rm loadtest
+  # 결과 표는 끝에 출력되고, 원본 CSV는 loadtest/result_*.csv에 남는다(저장소에는 올라가지 않음).
+  # 로컬 DB에 시험용 학생 load000~load099@g.skku.edu가 생긴다. 지우려면 docker compose down -v
+  loadtest-api:
+    profiles: [loadtest]
+    build:
+      context: .
+      dockerfile: backend/Dockerfile.dev
+    # 운영(Render)과 같게: 자동 재시작 없이 프로세스 하나, 메모리 512MB
+    command: ["uvicorn", "skkey.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      <<: *backend_env
+      APP_ENV: test          # 시험용 토큰을 받는다 (실제 로그인 없이 100명을 만들기 위해)
+      AGENT_MODE: fake       # 채팅은 대역 Agent로 (LLM 비용 없음, 서버 자체의 처리량을 잰다)
+      LLM_MODE: fake
+    volumes:
+      - ./backend/skkey:/app/skkey
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health', timeout=3).status == 200 else 1)"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+
+  loadtest:
+    profiles: [loadtest]
+    build:
+      context: .
+      dockerfile: backend/Dockerfile.dev
+    depends_on:
+      loadtest-api:
+        condition: service_healthy
+    environment:
+      APP_ENV: test
+      DATABASE_URL_SUPER: postgresql://postgres:postgres@db:5432/postgres
+      USERS: ${USERS:-100}
+      DURATION: ${DURATION:-2m}
+    command:
+      - sh
+      - -c
+      - >-
+        python /loadtest/setup_users.py "$$USERS" http://loadtest-api:8000/api/v1 &&
+        locust -f /loadtest/locustfile.py --host http://loadtest-api:8000 --headless
+        -u "$$USERS" -r 20 -t "$$DURATION" --csv /loadtest/result --only-summary --loglevel WARNING &&
+        python /loadtest/summary.py /loadtest/result_stats.csv
+    volumes:
+      - ./loadtest:/loadtest
+      - ./backend/skkey:/app/skkey
+      - ./backend/tests:/app/tests
+    restart: "no"
+
+  # 웹 개발 서버. /api와 /auth/v1을 같은 주소로 넘겨 주므로 Codespaces에서도 포트 하나(5173)만 열면 된다
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile.dev
+    depends_on:
+      - backend
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_API_URL: /api/v1
+      VITE_SUPABASE_URL: /
+      VITE_SUPABASE_ANON_KEY: *anon_key
+      VITE_MOCK: "0"
+      DEV_PROXY_API: http://backend:8000
+      DEV_PROXY_AUTH: http://gateway:8000
+      CODESPACES: ${CODESPACES:-}
+    volumes:
+      - ./web:/app
+      - /app/node_modules
+
+volumes:
+  db-data:
