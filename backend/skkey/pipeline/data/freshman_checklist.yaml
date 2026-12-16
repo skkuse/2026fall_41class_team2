@@ -1,0 +1,16 @@
+# 신입생 필수 체크리스트 (README 11.3). 운영자가 학기마다 고친다: 제목, 마감(KST), 링크.
+# 입학년도가 올해인 학생에게만 source=academic 할 일로 넣는다.
+semester: "2026-2"
+items:
+  - title: "[신입생] 2027학년도 1학기 수강신청 일정 확인"
+    due: "2027-01-31T23:59:00+09:00"
+    url: "https://www.skku.edu/skku/edu/bachelor/ca_de_schedule.do"
+  - title: "[신입생] 3품인증(인성품) 필수 프로그램 확인"
+    due: "2026-12-19T23:59:00+09:00"
+    url: "https://www.skku.edu/skku/campus/skk_comm/notice01.do"
+  - title: "[신입생] 2학기 성적 확인 및 이의신청 기간 확인"
+    due: "2026-12-31T23:59:00+09:00"
+    url: "https://www.skku.edu/skku/edu/bachelor/ca_de_schedule.do"
+  - title: "[신입생] 소프트웨어학과 졸업요건·교육과정 로드맵 읽어 보기"
+    due: "2026-12-12T23:59:00+09:00"
+    url: "https://cse.skku.edu/cse/dept_require.do"

@@ -1,0 +1,3 @@
+evaluations:
+  - {id: research, name: 연구논문 또는 연구작품, condition: {type: self_report, department_check: true, detail: "1년 수행, 지도교수 심사 60점 이상, 발표회 발표"}, article: "졸업평가 지침(25.06.01) 제3조 제2호, 제6~24조 연구논문 또는 연구작품", source: dept_terms}
+  - {id: internship, name: 인턴십, condition: {type: self_report, department_check: true, detail: "외부 기관 전일제 4주(주 4일) 이상 또는 시간제 160시간 이상, 교내 연구실 6개월 이상, 평가 60점 이상"}, article: "졸업평가 지침(25.06.01) 제3조 제2호, 제28~32조 인턴십", source: dept_terms}

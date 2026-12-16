@@ -1,0 +1,77 @@
+# 수집 대상 (README 11.3). 확인된 실제 주소.
+user_agent: "SKKEY-bot/1.0 (SWE3002 student project; https://github.com/skkuse/2026fall_41class_team2)"
+rate_limit_per_host: 1.0          # 초당 요청 수 상한
+refetch_days: 14                  # 이미 있는 글은 게시 후 이 기간 안이면 다시 받아 해시 비교 [구현 결정]
+groups:
+  frequent:                        # 3시간마다
+    # [구현 결정] 학과 게시판들은 같은 글(articleNo)을 함께 보여 주므로, 더 구체적인 게시판(모집·취업·공모전)을 먼저
+    # 수집해 출처를 정하고, 보기 주소는 학과 공지(notice.do) 하나로 통일해 URL 중복을 막는다.
+    - id: cse_recruit              # 학부연구생 모집
+      kind: board
+      list_url: "https://cse.skku.edu/cse/notice_recruit.do?mode=list&articleLimit=10&article.offset={offset}"
+      view_url: "https://cse.skku.edu/cse/notice.do?mode=view&articleNo={article_no}"
+      pages: 2
+      category_hint: department
+      detect_postings: true
+    - id: cse_job                  # 취업정보/인턴십 (기업 채용은 공고에서 제외, 학과 인턴·TA·교내 연구실만 공고)
+      kind: board
+      list_url: "https://cse.skku.edu/cse/notice_job.do?mode=list&articleLimit=10&article.offset={offset}"
+      view_url: "https://cse.skku.edu/cse/notice.do?mode=view&articleNo={article_no}"
+      pages: 2
+      category_hint: department
+      detect_postings: true
+    - id: cse_contest              # 공모전/대회·세미나 → 행사 추천 후보
+      kind: board
+      list_url: "https://cse.skku.edu/cse/notice_senimar.do?mode=list&articleLimit=10&article.offset={offset}"
+      view_url: "https://cse.skku.edu/cse/notice.do?mode=view&articleNo={article_no}"
+      pages: 2
+      category_hint: department
+    - id: cse_notice               # 소프트웨어학과 학부 공지
+      kind: board
+      list_url: "https://cse.skku.edu/cse/notice.do?mode=list&articleLimit=10&article.offset={offset}"
+      view_url: "https://cse.skku.edu/cse/notice.do?mode=view&articleNo={article_no}"
+      pages: 2
+      category_hint: department
+      detect_grad_change: true     # 졸업요건·교육과정 변경 공지 → 운영자 확인 작업
+    - id: skku_notice              # 학교 공지 전체
+      kind: board
+      list_url: "https://www.skku.edu/skku/campus/skk_comm/notice01.do?mode=list&articleLimit=10&article.offset={offset}"
+      view_url: "https://www.skku.edu/skku/campus/skk_comm/notice01.do?mode=view&articleNo={article_no}"
+      pages: 3                     # offset 0, 10, 20
+      category_from_tag:           # 글 제목 앞 [분류] 표시 → notices.category
+        "학사": school
+        "장학": scholarship
+        "행사/세미나": school       # 행사·특강은 events로도 뽑는다
+        "채용/모집": school
+        "취업": school
+        "입학": school
+        "일반": school
+      llm_reclassify: [club, freshman]   # 동아리 모집·신입생 필수 글은 LLM이 club / freshman으로 다시 분류
+  semester:                        # 학기마다 손으로 실행
+    - id: academic_calendar
+      kind: calendar
+      url: "https://www.skku.edu/skku/edu/bachelor/ca_de_schedule.do"
+    - id: cse_grad_docs
+      kind: documents
+      doc_type: grad_rule
+      urls:
+        - "https://cse.skku.edu/cse/dept_require.do"
+        - "https://cse.skku.edu/cse/dept_roadmap.do"
+        - "https://cse.skku.edu/cse/dept_intro.do"
+      pdfs:
+        - "https://cse.skku.edu/_res/cse/etc/cse_grad_evaluation_info_240409.pdf"
+        - "https://cse.skku.edu/_res/cse/etc/cse_com_grad_evaluation_terms_250601.pdf"
+        - "https://cse.skku.edu/_res/cse/etc/sw_roadmap_26_kor.pdf"
+        - "https://cse.skku.edu/_res/cse/etc/under_sw_roadmap.pdf"
+        - "https://www.skku.edu/_res/skku/etc/2021_p19.pdf"
+        - "https://www.skku.edu/_res/skku/etc/2022_p20.pdf"
+      follow_links: true
+    - id: cse_curriculum           # 교육과정(과목 코드·학점). 6쪽, 쪽당 30개
+      kind: curriculum
+      list_url: "https://cse.skku.edu/cse/dept_curriculum.do?pager.offset={offset}&lang=All"
+      offsets: [0, 30, 60, 90, 120, 150]
+      keep_prefixes: [SWE, ESW, CSE3036]
+    - id: offered_courses          # 킹고인포 개설강좌: 로그인이 필요해 크롤링하지 않고 운영자가 CSV로 넣는다
+      kind: offered_courses
+      url: ""
+      fallback_csv: "seed/offered_courses/{semester}.csv"

@@ -1,0 +1,54 @@
+{
+ "id": "c12",
+ "note": "2023 전공심화 초과(전공 총이수 충족)",
+ "admission_year": 2023,
+ "records": [
+  {
+   "credit": 33,
+   "area": "major_core"
+  },
+  {
+   "credit": 30,
+   "area": "major_adv"
+  },
+  {
+   "credit": 2,
+   "area": "major_lab"
+  }
+ ],
+ "evaluations": {},
+ "expected": {
+  "areas": {
+   "major_core": 0,
+   "major_adv": 0,
+   "major_lab": 0,
+   "major_total": 0,
+   "lib_leadership": 2,
+   "lib_classics": 3,
+   "lib_comm": 4,
+   "lib_creative": 3,
+   "lib_global": 6,
+   "lib_balance": 6,
+   "lib_science": 18,
+   "liberal_total": 42,
+   "ds": 9,
+   "total": 65
+  },
+  "required": {
+   "TBD-DS01": "unknown",
+   "TBD-DS02": "unknown",
+   "TBD-DS03": "unknown"
+  },
+  "evaluations": {
+   "internship": "unmet",
+   "industry_project": "needs_check",
+   "ten_thousand_lines": "needs_check",
+   "gpa": "needs_check",
+   "registration": "needs_check",
+   "three_virtues": "unmet",
+   "english_writing": "needs_check"
+  },
+  "ready": false,
+  "total_earned": 65
+ }
+}

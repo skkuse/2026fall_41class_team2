@@ -1,0 +1,129 @@
+{
+ "id": "c18",
+ "note": "2021 DS·코어 일부 과목 단위 + 나머지 영역 단위, 졸업 요건 충족",
+ "admission_year": 2021,
+ "records": [
+  {
+   "course_code": "SWE2015",
+   "credit": 3,
+   "area": "major_core",
+   "semester": "2025-1"
+  },
+  {
+   "course_code": "SWE2001",
+   "credit": 3,
+   "area": "major_core",
+   "semester": "2025-1"
+  },
+  {
+   "course_code": "SWE2016",
+   "credit": 3,
+   "area": "major_core",
+   "semester": "2025-1"
+  },
+  {
+   "course_code": "TBD-DS01",
+   "credit": 3,
+   "area": "ds",
+   "semester": "2025-1"
+  },
+  {
+   "course_code": "TBD-DS02",
+   "credit": 3,
+   "area": "ds",
+   "semester": "2025-1"
+  },
+  {
+   "course_code": "TBD-DS03",
+   "credit": 3,
+   "area": "ds",
+   "semester": "2025-1"
+  },
+  {
+   "credit": 24,
+   "area": "major_core"
+  },
+  {
+   "credit": 21,
+   "area": "major_adv"
+  },
+  {
+   "credit": 2,
+   "area": "major_lab"
+  },
+  {
+   "credit": 2,
+   "area": "lib_leadership"
+  },
+  {
+   "credit": 3,
+   "area": "lib_classics"
+  },
+  {
+   "credit": 4,
+   "area": "lib_comm"
+  },
+  {
+   "credit": 3,
+   "area": "lib_creative"
+  },
+  {
+   "credit": 6,
+   "area": "lib_global"
+  },
+  {
+   "credit": 3,
+   "area": "lib_human"
+  },
+  {
+   "credit": 3,
+   "area": "lib_society"
+  },
+  {
+   "credit": 18,
+   "area": "lib_science"
+  },
+  {
+   "credit": 23,
+   "area": "free"
+  }
+ ],
+ "evaluations": {
+  "research": {
+   "done": true
+  },
+  "internship": {
+   "done": true
+  },
+  "three_virtues": {
+   "done": true
+  }
+ },
+ "expected": {
+  "areas": {
+   "major_core": 0,
+   "major_adv": 0,
+   "major_lab": 0,
+   "major_total": 0,
+   "lib_balance": 0,
+   "liberal_total": 0,
+   "ds": 0,
+   "total": 0
+  },
+  "required": {
+   "TBD-DS01": "done",
+   "TBD-DS02": "done",
+   "TBD-DS03": "done"
+  },
+  "evaluations": {
+   "research": "met",
+   "internship": "met",
+   "gpa": "needs_check",
+   "registration": "needs_check",
+   "three_virtues": "met",
+   "english_writing": "needs_check"
+  },
+  "ready": true,
+  "total_earned": 130
+ }
+}

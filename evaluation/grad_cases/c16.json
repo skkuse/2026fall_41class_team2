@@ -1,0 +1,36 @@
+{
+ "id": "c16",
+ "note": "2017 이수 내역 없음",
+ "admission_year": 2017,
+ "records": [],
+ "evaluations": {},
+ "expected": {
+  "areas": {
+   "major_key": 27,
+   "major_general": 24,
+   "major_lab": 14,
+   "major_total": 65,
+   "lib_character": 4,
+   "lib_comm": 4,
+   "lib_thinking": 2,
+   "lib_english": 4,
+   "lib_globalculture": 2,
+   "lib_human": 3,
+   "lib_society": 3,
+   "lib_nature": 3,
+   "lib_science": 18,
+   "liberal_total": 43,
+   "total": 130
+  },
+  "required": {},
+  "evaluations": {
+   "research": "unmet",
+   "internship": "unmet",
+   "gpa": "needs_check",
+   "registration": "needs_check",
+   "three_virtues": "unmet"
+  },
+  "ready": false,
+  "total_earned": 0
+ }
+}

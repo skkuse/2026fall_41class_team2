@@ -1,0 +1,95 @@
+# 모든 PR, main push. Secrets 없이 돈다 (README 16.4).
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      APP_ENV: test
+      LLM_MODE: replay
+      AGENT_MODE: inprocess
+      SUPABASE_URL: http://127.0.0.1:9
+      DATABASE_URL_SUPER: postgresql://postgres:postgres@127.0.0.1:5432/postgres
+      DATABASE_URL_API: postgresql://api_rw:api_rw_local@127.0.0.1:5432/postgres
+      DATABASE_URL_AGENT: postgresql://agent_ro:agent_ro_local@127.0.0.1:5432/postgres
+      DATABASE_URL_PIPELINE: postgresql://pipeline_rw:pipeline_rw_local@127.0.0.1:5432/postgres
+      DATABASE_URL_BACKUP: postgresql://backup_ro:backup_ro_local@127.0.0.1:5432/postgres
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - run: uv sync --all-extras --frozen
+      - name: DB 준비 (auth 흉내 + 마이그레이션 + 시험 데이터)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+          psql "$DATABASE_URL_SUPER" -v ON_ERROR_STOP=1 -f ../supabase/ci/auth_stub.sql
+          for f in ../supabase/migrations/*.sql; do psql "$DATABASE_URL_SUPER" -v ON_ERROR_STOP=1 -f "$f"; done
+          psql "$DATABASE_URL_SUPER" -v ON_ERROR_STOP=1 -f ../supabase/seed.sql
+      - run: uv run ruff check skkey tests
+      - run: uv run ruff format --check skkey
+      - run: uv run mypy skkey/rules skkey/contracts
+      - run: uv run lint-imports
+      - name: 졸업 규칙 YAML 형식 검사 + 규칙 적재
+        run: |
+          uv run pytest tests/rules/test_yaml_rules.py -q
+          DATABASE_URL_PIPELINE="postgresql://postgres:postgres@127.0.0.1:5432/postgres" uv run python -m skkey.pipeline load-rules
+          DATABASE_URL_PIPELINE="postgresql://postgres:postgres@127.0.0.1:5432/postgres" uv run python -m skkey.pipeline embed-interests
+      - name: pytest (단위·API·Agent·파이프라인·개인정보, 커버리지)
+        run: uv run pytest -q --cov=skkey --cov-report=term --cov-report=xml
+      - name: 지표 시험 (M-02, M-07~M-11 목표 미달이면 실패)
+        run: uv run python -m skkey.metrics.evaluate --fail-under-target
+      - name: rules/ 라인 커버리지 90% 이상
+        run: uv run coverage report --include='skkey/rules/*' --fail-under=90
+      - name: Schemathesis (위반 0건)
+        run: ./scripts/schemathesis.sh
+        env:
+          AGENT_MODE: fake
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: web/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: OpenAPI 명세를 다시 만들어 diff가 없는지 확인
+        run: |
+          cd ../backend && uv sync --frozen && PYTHONPATH=. uv run python scripts/export_openapi.py ../web/openapi.json
+          cd ../web && git diff --exit-code openapi.json
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check:api
+      - run: pnpm lint
+      - run: pnpm exec tsc -b
+      - run: pnpm test
+      - run: pnpm build

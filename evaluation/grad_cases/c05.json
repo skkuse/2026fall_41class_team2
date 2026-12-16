@@ -1,0 +1,54 @@
+{
+ "id": "c05",
+ "note": "2024 균형교양 6학점을 한 영역에서만(최소 2개 영역 조건 미충족)",
+ "admission_year": 2024,
+ "records": [
+  {
+   "credit": 6,
+   "area": "lib_human"
+  }
+ ],
+ "evaluations": {},
+ "expected": {
+  "areas": {
+   "major_core": 21,
+   "major_adv": 33,
+   "major_lab": 2,
+   "major_total": 56,
+   "lib_leadership": 2,
+   "lib_classics": 3,
+   "lib_comm": 4,
+   "lib_creative": 3,
+   "lib_global": 4,
+   "lib_balance": 0,
+   "lib_science": 18,
+   "liberal_total": 34,
+   "ds": 9,
+   "total": 124
+  },
+  "conditions": {
+   "lib_balance": false
+  },
+  "required": {
+   "SWE2015": "unknown",
+   "SWE2001": "unknown",
+   "SWE2016": "unknown",
+   "SWE3005": "unknown",
+   "TBD-DS01": "unknown",
+   "TBD-DS02": "unknown",
+   "TBD-DS03": "unknown"
+  },
+  "evaluations": {
+   "internship": "unmet",
+   "industry_project": "needs_check",
+   "ten_thousand_lines": "needs_check",
+   "gpa": "needs_check",
+   "registration": "needs_check",
+   "three_virtues": "unmet",
+   "intl_courses": "needs_check",
+   "english_writing": "needs_check"
+  },
+  "ready": false,
+  "total_earned": 6
+ }
+}

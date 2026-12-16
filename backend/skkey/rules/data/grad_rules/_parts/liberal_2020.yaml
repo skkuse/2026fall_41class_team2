@@ -1,0 +1,13 @@
+areas:
+  - {id: lib_leadership, name: 성균인성·리더십, group: liberal, required_credit: 2, article: "2026 학사제도 안내 p.23 「2020학번 성균교양 이수기준」 중점교양 성균인성·리더십 2", source: guide2026}
+  - {id: lib_classics,   name: 고전·명저, group: liberal, required_credit: 3, article: "2026 학사제도 안내 p.23 「2020학번 성균교양 이수기준」 중점교양 고전·명저 3", source: guide2026}
+  - {id: lib_comm,       name: 의사소통, group: liberal, required_credit: 4, article: "2026 학사제도 안내 p.23 「2020학번 성균교양 이수기준」 중점교양 의사소통 4", source: guide2026}
+  - {id: lib_creative,   name: 창의, group: liberal, required_credit: 3, article: "2026 학사제도 안내 p.23 「2020학번 성균교양 이수기준」 중점교양 창의 3", source: guide2026}
+  - {id: lib_global,     name: 글로벌, group: liberal, required_credit: 6, article: "2026 학사제도 안내 p.23 「2020학번 성균교양 이수기준」 중점교양 글로벌 6", source: guide2026}
+  - {id: lib_human,      name: 인간/문화, group: liberal, required_credit: 3, article: "2026 학사제도 안내 p.23 「2020학번 성균교양 이수기준」 균형교양 인간/문화 3", source: guide2026}
+  - {id: lib_society,    name: 사회/역사, group: liberal, required_credit: 3, article: "2026 학사제도 안내 p.23 「2020학번 성균교양 이수기준」 균형교양 사회/역사 3", source: guide2026}
+  - {id: lib_nature,     name: 자연/과학/기술, group: liberal, required_credit: 3, article: "2026 학사제도 안내 p.23 「2020학번 성균교양 이수기준」 균형교양 자연/과학/기술 3", source: guide2026}
+  - {id: lib_science,    name: 자연과학기반, group: liberal, required_credit: 18, article: "2026 학사제도 안내 p.23 「2020학번 성균교양 이수기준」 균형교양 자연과학기반 18", source: guide2026}
+  - {id: liberal_total,  name: 교양 합계, group: liberal_total, required_credit: 45, sum_of: [lib_leadership, lib_classics, lib_comm, lib_creative, lib_global, lib_human, lib_society, lib_nature, lib_science], article: "2026 학사제도 안내 p.23 「2020학번 성균교양 이수기준」 소프트웨어학 합계 45", source: guide2026}
+evaluations:
+  - {id: english_writing, name: "교양 필수 과목 영어쓰기(글로벌, 2학점)", condition: {type: needs_check, detail: "과목 코드가 없어 직접 확인하세요"}, article: "2026 학사제도 안내 p.23 「2020학번 성균교양 이수기준」 글로벌 영역 필수 과목 영어쓰기(2학점, 2020학번~)", source: guide2026}

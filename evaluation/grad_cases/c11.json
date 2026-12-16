@@ -1,0 +1,65 @@
+{
+ "id": "c11",
+ "note": "2024 실험실습 초과 이수",
+ "admission_year": 2024,
+ "records": [
+  {
+   "course_code": "SWE2021",
+   "credit": 2,
+   "area": "major_lab",
+   "semester": "2025-1"
+  },
+  {
+   "course_code": "SWE2023",
+   "credit": 2,
+   "area": "major_lab",
+   "semester": "2025-1"
+  },
+  {
+   "course_code": "SWE3047",
+   "credit": 2,
+   "area": "major_lab",
+   "semester": "2025-1"
+  }
+ ],
+ "evaluations": {},
+ "expected": {
+  "areas": {
+   "major_core": 21,
+   "major_adv": 33,
+   "major_lab": 0,
+   "major_total": 50,
+   "lib_leadership": 2,
+   "lib_classics": 3,
+   "lib_comm": 4,
+   "lib_creative": 3,
+   "lib_global": 4,
+   "lib_balance": 6,
+   "lib_science": 18,
+   "liberal_total": 40,
+   "ds": 9,
+   "total": 124
+  },
+  "required": {
+   "SWE2015": "missing",
+   "SWE2001": "missing",
+   "SWE2016": "missing",
+   "SWE3005": "missing",
+   "TBD-DS01": "missing",
+   "TBD-DS02": "missing",
+   "TBD-DS03": "missing"
+  },
+  "evaluations": {
+   "internship": "unmet",
+   "industry_project": "unmet",
+   "ten_thousand_lines": "unmet",
+   "gpa": "needs_check",
+   "registration": "needs_check",
+   "three_virtues": "unmet",
+   "intl_courses": "needs_check",
+   "english_writing": "needs_check"
+  },
+  "ready": false,
+  "total_earned": 6
+ }
+}

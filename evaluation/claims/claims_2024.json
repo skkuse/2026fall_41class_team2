@@ -1,0 +1,125 @@
+{
+ "admission_year": 2024,
+ "cases": [
+  {
+   "course_code": "SWE3004",
+   "claimed_area": "major_core",
+   "verdict": "match",
+   "rule_conflict": false
+  },
+  {
+   "course_code": "SWE2015",
+   "claimed_area": "major_core",
+   "verdict": "match",
+   "rule_conflict": false
+  },
+  {
+   "course_code": "SWE2021",
+   "claimed_area": "major_lab",
+   "verdict": "match",
+   "rule_conflict": false
+  },
+  {
+   "course_code": "SWE3025",
+   "claimed_area": "major_adv",
+   "verdict": "match",
+   "rule_conflict": false
+  },
+  {
+   "course_code": "TBD-DS01",
+   "claimed_area": "ds",
+   "verdict": "match",
+   "rule_conflict": false
+  },
+  {
+   "course_code": "ESW4024",
+   "claimed_area": "major_adv",
+   "verdict": "match",
+   "rule_conflict": false
+  },
+  {
+   "course_code": "SWE3018",
+   "claimed_area": "major_adv",
+   "verdict": "match",
+   "rule_conflict": false
+  },
+  {
+   "course_code": "SWE3050",
+   "claimed_area": "major_core",
+   "verdict": "match",
+   "rule_conflict": false
+  },
+  {
+   "course_code": "SWE3004",
+   "claimed_area": "major_adv",
+   "verdict": "mismatch",
+   "rule_conflict": false
+  },
+  {
+   "course_code": "SWE2021",
+   "claimed_area": "major_core",
+   "verdict": "mismatch",
+   "rule_conflict": false
+  },
+  {
+   "course_code": "SWE3025",
+   "claimed_area": "major_core",
+   "verdict": "mismatch",
+   "rule_conflict": false
+  },
+  {
+   "course_code": "SWE2020",
+   "claimed_area": "major_core",
+   "verdict": "mismatch",
+   "rule_conflict": false
+  },
+  {
+   "course_code": "TBD-DS02",
+   "claimed_area": "major_core",
+   "verdict": "mismatch",
+   "rule_conflict": false
+  },
+  {
+   "course_code": "SWE3011",
+   "claimed_area": "major_lab",
+   "verdict": "mismatch",
+   "rule_conflict": false
+  },
+  {
+   "course_code": "CSE2010",
+   "claimed_area": "lib_global",
+   "verdict": "unverifiable",
+   "rule_conflict": false
+  },
+  {
+   "course_code": "SWE2028",
+   "claimed_area": "major_adv",
+   "verdict": "unverifiable",
+   "rule_conflict": false
+  },
+  {
+   "course_code": "SWE3056",
+   "claimed_area": "major_adv",
+   "verdict": "unverifiable",
+   "rule_conflict": false
+  },
+  {
+   "course_code": "GED1001",
+   "claimed_area": "lib_comm",
+   "verdict": "unverifiable",
+   "rule_conflict": false
+  },
+  {
+   "course_code": "ABC1234",
+   "claimed_area": "free",
+   "verdict": "unverifiable",
+   "rule_conflict": false
+  },
+  {
+   "course_code": "SWE3057",
+   "claimed_area": "major_core",
+   "verdict": "unverifiable",
+   "rule_conflict": false
+  }
+ ]
+}

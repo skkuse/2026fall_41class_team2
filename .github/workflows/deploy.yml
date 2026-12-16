@@ -1,0 +1,53 @@
+# ci.yml이 main에서 성공한 뒤 운영 배포 (README 16.4). 웹은 Vercel Git 연동이 main을 자동 배포한다.
+name: deploy
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [main]
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: vars.HOSTING_ENABLED == 'true' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATABASE_URL_PIPELINE: ${{ secrets.DATABASE_URL_PIPELINE }}
+      DATABASE_URL_API: ${{ secrets.DATABASE_URL_API }}
+      LLM_MODE: replay
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.122.1  # 기본 버전은 supabase/config.toml의 새 항목을 읽지 못한다
+      - name: 운영 DB 마이그레이션
+        run: supabase db push --db-url "${{ secrets.SUPABASE_DB_URL }}"
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - run: cd backend && uv sync --frozen --all-extras
+      - name: 졸업 규칙 적재
+        run: cd backend && uv run python -m skkey.pipeline load-rules
+      - name: Render 배포
+        run: curl -fsS -X POST "${{ secrets.RENDER_DEPLOY_HOOK }}"
+      - name: /health의 version이 새 SHA가 될 때까지 확인 (최대 10분)
+        env:
+          API_BASE_URL: ${{ secrets.API_BASE_URL }}
+          WANT: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          # 주소 끝의 / 나 /api/v1 은 떼고 부른다 (…//health 는 404라 10분을 다 기다리고 실패했다)
+          base="${API_BASE_URL%/}"
+          base="${base%/api/v1}"
+          for i in $(seq 1 60); do
+            v=$(curl -fsS "$base/health" 2>/dev/null | python3 -c 'import json,sys;print(json.load(sys.stdin)["version"])' 2>/dev/null || true)
+            [ "$v" = "$WANT" ] && echo "deployed $v" && exit 0
+            echo "$(date -u +%H:%M:%S) 새 버전 기다리는 중 (지금: ${v:-응답 없음})"
+            sleep 10
+          done
+          echo "배포 확인 실패: $base/health 가 $WANT 를 돌려주지 않았어요" && exit 1
+      - name: 평가 지표(M-07~M-11)를 운영 metric_logs에 기록
+        run: cd backend && uv run python -m skkey.metrics.evaluate --record

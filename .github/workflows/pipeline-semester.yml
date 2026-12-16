@@ -1,0 +1,34 @@
+# 학기마다 손으로 실행: crawl --group=semester → process → academic-tasks (README 11.2)
+name: pipeline-semester
+on:
+  workflow_dispatch:
+    inputs:
+      semester:
+        description: "학기 (예: 2027-1)"
+        required: true
+concurrency:
+  group: pipeline-${{ github.workflow }}
+  cancel-in-progress: false
+jobs:
+  run:
+    if: vars.HOSTING_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      DATABASE_URL_PIPELINE: ${{ secrets.DATABASE_URL_PIPELINE }}
+      ANON_ID_SECRET: ${{ secrets.ANON_ID_SECRET }}
+      ADMIN_EMAILS: ${{ secrets.ADMIN_EMAILS }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      LLM_MODE: live
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - run: uv sync --frozen --all-extras --no-dev
+      - run: uv run python -m skkey.pipeline crawl --group=semester --semester "${{ inputs.semester }}"
+      - run: uv run python -m skkey.pipeline process
+      - run: uv run python -m skkey.pipeline academic-tasks

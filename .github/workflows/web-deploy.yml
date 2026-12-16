@@ -1,0 +1,75 @@
+# 웹(web/)을 Vercel에 배포한다. PR마다 미리보기를 만들어 PR에 링크를 남기고, main은 ci 통과 뒤 운영 배포한다.
+# Vercel의 Git 연동 대신 Actions에서 배포해, 저장소 주인이 아닌 팀원의 커밋도 배포되게 한다.
+# 필요한 것: Secrets VERCEL_TOKEN·VERCEL_ORG_ID·VERCEL_PROJECT_ID, 변수 HOSTING_ENABLED=true
+name: web-deploy
+on:
+  pull_request:
+    paths: ["web/**", ".github/workflows/web-deploy.yml"]
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: web-deploy-${{ github.event.pull_request.number || 'production' }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  deploy:
+    if: >-
+      vars.HOSTING_ENABLED == 'true' && (
+        (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) ||
+        (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success') ||
+        github.event_name == 'workflow_dispatch'
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      TARGET: ${{ github.event_name == 'pull_request' && 'preview' || 'production' }}
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.event.pull_request.head.sha || github.sha }}
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: web/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - run: npm install --global vercel@65.17.0
+      - name: Vercel 환경 변수 받기
+        run: vercel pull --yes --environment="$TARGET" --token="$VERCEL_TOKEN"
+      - name: 빌드와 배포
+        id: deploy
+        run: |
+          prod=""
+          if [ "$TARGET" = "production" ]; then prod="--prod"; fi
+          vercel build $prod --token="$VERCEL_TOKEN"
+          url=$(vercel deploy --prebuilt $prod --token="$VERCEL_TOKEN")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "배포 주소: $url" >> "$GITHUB_STEP_SUMMARY"
+      - name: PR에 미리보기 링크 남기기
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        env:
+          URL: ${{ steps.deploy.outputs.url }}
+        with:
+          script: |
+            const marker = '<!-- skkey-preview -->';
+            const body = `${marker}\n미리보기: ${process.env.URL}\n(커밋 ${context.payload.pull_request.head.sha.slice(0, 7)} · 웹 변경만 반영. 백엔드 변경은 main에 합친 뒤 보입니다)`;
+            const { owner, repo } = context.repo;
+            const issue_number = context.payload.pull_request.number;
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number });
+            const old = comments.find((c) => c.body && c.body.includes(marker));
+            if (old) await github.rest.issues.updateComment({ owner, repo, comment_id: old.id, body });
+            else await github.rest.issues.createComment({ owner, repo, issue_number, body });

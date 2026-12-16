@@ -1,0 +1,27 @@
+// GitHub Codespaces: 저장소 페이지 → Code → Codespaces → Create. 열리면 터미널에서 `docker compose up` 하나로 전부 뜬다.
+// 웹은 5173 포트(자동으로 브라우저 탭이 열림), 인증 코드 메일함은 54324 포트.
+{
+  "name": "SKKEY",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {},
+    "ghcr.io/devcontainers/features/node:1": { "version": "22" },
+    "ghcr.io/devcontainers/features/python:1": { "version": "3.12" }
+  },
+  "hostRequirements": { "cpus": 2, "memory": "8gb" },
+  // 편집기용 도구(pnpm, uv)와 compose 이미지를 미리 준비해 첫 `docker compose up`을 빠르게 한다
+  "postCreateCommand": "corepack enable && (cd web && COREPACK_ENABLE_DOWNLOAD_PROMPT=0 pnpm install --frozen-lockfile) && pip install --user uv && (cd backend && ~/.local/bin/uv sync --frozen --all-extras) && docker compose build",
+  "forwardPorts": [5173, 54324],
+  "portsAttributes": {
+    "5173": { "label": "SKKEY 웹", "onAutoForward": "openBrowser" },
+    "54324": { "label": "인증 코드 메일함", "onAutoForward": "notify" },
+    "8000": { "label": "API", "onAutoForward": "silent" },
+    "54321": { "label": "로그인 서버", "onAutoForward": "silent" },
+    "54322": { "label": "DB", "onAutoForward": "silent" }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-python.python", "charliermarsh.ruff", "dbaeumer.vscode-eslint", "esbenp.prettier-vscode"]
+    }
+  }
+}

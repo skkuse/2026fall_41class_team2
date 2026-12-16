@@ -1,0 +1,101 @@
+{
+ "id": "c07",
+ "note": "2022 학점은 충족, 1만라인 지정 과목 1개뿐·산학 미이수·DS 과목 기록 없음",
+ "admission_year": 2022,
+ "records": [
+  {
+   "course_code": "SWE3022",
+   "credit": 3,
+   "area": "major_core",
+   "semester": "2025-1"
+  },
+  {
+   "credit": 30,
+   "area": "major_core"
+  },
+  {
+   "credit": 21,
+   "area": "major_adv"
+  },
+  {
+   "credit": 2,
+   "area": "major_lab"
+  },
+  {
+   "credit": 2,
+   "area": "lib_leadership"
+  },
+  {
+   "credit": 3,
+   "area": "lib_classics"
+  },
+  {
+   "credit": 4,
+   "area": "lib_comm"
+  },
+  {
+   "credit": 3,
+   "area": "lib_creative"
+  },
+  {
+   "credit": 6,
+   "area": "lib_global"
+  },
+  {
+   "credit": 3,
+   "area": "lib_human"
+  },
+  {
+   "credit": 3,
+   "area": "lib_society"
+  },
+  {
+   "credit": 18,
+   "area": "lib_science"
+  },
+  {
+   "credit": 9,
+   "area": "ds"
+  },
+  {
+   "credit": 26,
+   "area": "free"
+  }
+ ],
+ "evaluations": {
+  "internship": {
+   "done": true
+  },
+  "three_virtues": {
+   "done": true
+  }
+ },
+ "expected": {
+  "areas": {
+   "major_core": 0,
+   "major_adv": 0,
+   "major_lab": 0,
+   "major_total": 0,
+   "lib_balance": 0,
+   "liberal_total": 0,
+   "ds": 0,
+   "total": 0
+  },
+  "required": {
+   "TBD-DS01": "missing",
+   "TBD-DS02": "missing",
+   "TBD-DS03": "missing"
+  },
+  "evaluations": {
+   "internship": "met",
+   "industry_project": "unmet",
+   "ten_thousand_lines": "unmet",
+   "gpa": "needs_check",
+   "registration": "needs_check",
+   "three_virtues": "met",
+   "english_writing": "needs_check"
+  },
+  "ready": false,
+  "total_earned": 133
+ }
+}

@@ -1,0 +1,78 @@
+# 매일 05:07 KST (README 11.2). 한 단계가 실패해도 다음 단계는 돌고, 마지막에 실패 요약.
+name: pipeline-daily
+on:
+  schedule:
+    - cron: '7 20 * * *'
+  workflow_dispatch:
+concurrency:
+  group: pipeline-${{ github.workflow }}
+  cancel-in-progress: false
+jobs:
+  run:
+    if: vars.HOSTING_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      DATABASE_URL_PIPELINE: ${{ secrets.DATABASE_URL_PIPELINE }}
+      DATABASE_URL_AGENT: ${{ secrets.DATABASE_URL_AGENT }}
+      DATABASE_URL_BACKUP: ${{ secrets.DATABASE_URL_BACKUP }}
+      ICS_ENCRYPTION_KEY: ${{ secrets.ICS_ENCRYPTION_KEY }}
+      ANON_ID_SECRET: ${{ secrets.ANON_ID_SECRET }}
+      ADMIN_EMAILS: ${{ secrets.ADMIN_EMAILS }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      AGE_PUBLIC_KEY: ${{ secrets.AGE_PUBLIC_KEY }}
+      LLM_MODE: live
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - run: uv sync --frozen --all-extras --no-dev
+      - id: postings_close
+        continue-on-error: true
+        run: uv run python -m skkey.pipeline postings-close
+      - id: links_check
+        continue-on-error: true
+        run: uv run python -m skkey.pipeline links-check
+      - id: academic_tasks
+        continue-on-error: true
+        run: uv run python -m skkey.pipeline academic-tasks
+      - id: cards
+        continue-on-error: true
+        run: uv run python -m skkey.pipeline cards
+      - id: metrics
+        continue-on-error: true
+        run: uv run python -m skkey.pipeline metrics
+      - name: pg_dump 설치 (Supabase 프로젝트와 같은 메이저 버전)
+        id: pgclient
+        continue-on-error: true
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsS -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-17 age
+      - id: backup
+        continue-on-error: true
+        run: uv run python -m skkey.pipeline backup --out ../backup
+      - uses: actions/upload-artifact@v4
+        if: steps.backup.outcome == 'success'
+        with:
+          name: private-backup-${{ github.run_id }}
+          path: backup/*.age
+          retention-days: 7
+      - id: retention
+        continue-on-error: true
+        run: uv run python -m skkey.pipeline retention
+      - name: 실패 요약
+        run: |
+          failed=""
+          for s in postings_close=${{ steps.postings_close.outcome }} links_check=${{ steps.links_check.outcome }} \
+                   academic_tasks=${{ steps.academic_tasks.outcome }} cards=${{ steps.cards.outcome }} \
+                   metrics=${{ steps.metrics.outcome }} backup=${{ steps.backup.outcome }} retention=${{ steps.retention.outcome }}; do
+            [ "${s#*=}" = "success" ] || failed="$failed ${s%%=*}"
+          done
+          if [ -n "$failed" ]; then echo "실패한 단계:$failed"; exit 1; fi
+          echo "모든 단계 성공"

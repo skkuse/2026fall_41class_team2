@@ -1,0 +1,68 @@
+{
+ "id": "c20",
+ "note": "2022 산학협력프로젝트2 + 1만라인 지정 2과목",
+ "admission_year": 2022,
+ "records": [
+  {
+   "course_code": "SWE2018",
+   "credit": 1,
+   "area": "major_adv",
+   "semester": "2025-1"
+  },
+  {
+   "course_code": "SWE3003",
+   "credit": 3,
+   "area": "major_core",
+   "semester": "2025-1"
+  },
+  {
+   "course_code": "SWE3022",
+   "credit": 3,
+   "area": "major_core",
+   "semester": "2025-1"
+  }
+ ],
+ "evaluations": {},
+ "expected": {
+  "areas": {
+   "major_core": 27,
+   "major_adv": 20,
+   "major_lab": 2,
+   "major_total": 49,
+   "lib_leadership": 2,
+   "lib_classics": 3,
+   "lib_comm": 4,
+   "lib_creative": 3,
+   "lib_global": 6,
+   "lib_balance": 6,
+   "lib_science": 18,
+   "liberal_total": 42,
+   "ds": 9,
+   "total": 123
+  },
+  "needs_check_credit": {
+   "major_adv": 1
+  },
+  "required": {
+   "TBD-DS01": "missing",
+   "TBD-DS02": "missing",
+   "TBD-DS03": "missing"
+  },
+  "evaluations": {
+   "internship": "unmet",
+   "industry_project": "met",
+   "ten_thousand_lines": "needs_check",
+   "gpa": "needs_check",
+   "registration": "needs_check",
+   "three_virtues": "unmet",
+   "english_writing": "needs_check"
+  },
+  "ready": false,
+  "total_earned": 7
+ },
+ "roadmap": {
+  "target": "2026-2",
+  "credits": 18,
+  "expect_success": false
+ }
+}

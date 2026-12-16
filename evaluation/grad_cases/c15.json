@@ -1,0 +1,89 @@
+{
+ "id": "c15",
+ "note": "2016 영역 단위 일부",
+ "admission_year": 2016,
+ "records": [
+  {
+   "credit": 20,
+   "area": "major_key"
+  },
+  {
+   "credit": 24,
+   "area": "major_general"
+  },
+  {
+   "credit": 10,
+   "area": "major_lab"
+  },
+  {
+   "credit": 4,
+   "area": "lib_character"
+  },
+  {
+   "credit": 4,
+   "area": "lib_comm"
+  },
+  {
+   "credit": 2,
+   "area": "lib_thinking"
+  },
+  {
+   "credit": 4,
+   "area": "lib_swbasic"
+  },
+  {
+   "credit": 4,
+   "area": "lib_english"
+  },
+  {
+   "credit": 2,
+   "area": "lib_globalculture"
+  },
+  {
+   "credit": 3,
+   "area": "lib_human"
+  },
+  {
+   "credit": 3,
+   "area": "lib_society"
+  },
+  {
+   "credit": 3,
+   "area": "lib_nature"
+  },
+  {
+   "credit": 12,
+   "area": "lib_science"
+  }
+ ],
+ "evaluations": {},
+ "expected": {
+  "areas": {
+   "major_key": 7,
+   "major_general": 0,
+   "major_lab": 4,
+   "major_total": 11,
+   "lib_character": 0,
+   "lib_comm": 0,
+   "lib_thinking": 0,
+   "lib_swbasic": 0,
+   "lib_english": 0,
+   "lib_globalculture": 0,
+   "lib_human": 0,
+   "lib_society": 0,
+   "lib_nature": 0,
+   "lib_science": 3,
+   "liberal_total": 3,
+   "total": 35
+  },
+  "required": {},
+  "evaluations": {
+   "research": "unmet",
+   "gpa": "needs_check",
+   "registration": "needs_check",
+   "three_virtues": "unmet"
+  },
+  "ready": false,
+  "total_earned": 95
+ }
+}

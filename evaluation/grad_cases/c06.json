@@ -1,0 +1,121 @@
+{
+ "id": "c06",
+ "note": "2023 과목 단위 + 산학협력프로젝트1",
+ "admission_year": 2023,
+ "records": [
+  {
+   "course_code": "SWE2015",
+   "credit": 3,
+   "area": "major_core",
+   "semester": "2025-1"
+  },
+  {
+   "course_code": "SWE2001",
+   "credit": 3,
+   "area": "major_core",
+   "semester": "2025-1"
+  },
+  {
+   "course_code": "SWE2016",
+   "credit": 3,
+   "area": "major_core",
+   "semester": "2025-1"
+  },
+  {
+   "course_code": "SWE3005",
+   "credit": 3,
+   "area": "major_core",
+   "semester": "2025-1"
+  },
+  {
+   "course_code": "SWE3004",
+   "credit": 3,
+   "area": "major_core",
+   "semester": "2025-1"
+  },
+  {
+   "course_code": "SWE2017",
+   "credit": 1,
+   "area": "major_adv",
+   "semester": "2025-1"
+  },
+  {
+   "course_code": "SWE2021",
+   "credit": 2,
+   "area": "major_lab",
+   "semester": "2025-1"
+  },
+  {
+   "course_code": "TBD-DS01",
+   "credit": 3,
+   "area": "ds",
+   "semester": "2025-1"
+  },
+  {
+   "course_code": "TBD-DS02",
+   "credit": 3,
+   "area": "ds",
+   "semester": "2025-1"
+  },
+  {
+   "credit": 10,
+   "area": "major_adv"
+  },
+  {
+   "credit": 6,
+   "area": "lib_global"
+  },
+  {
+   "credit": 18,
+   "area": "lib_science"
+  },
+  {
+   "credit": 2,
+   "area": "lib_leadership"
+  }
+ ],
+ "evaluations": {},
+ "expected": {
+  "areas": {
+   "major_core": 18,
+   "major_adv": 10,
+   "major_lab": 0,
+   "major_total": 28,
+   "lib_leadership": 0,
+   "lib_classics": 3,
+   "lib_comm": 4,
+   "lib_creative": 3,
+   "lib_global": 0,
+   "lib_balance": 6,
+   "lib_science": 0,
+   "liberal_total": 16,
+   "ds": 3,
+   "total": 70
+  },
+  "needs_check_credit": {
+   "major_adv": 1
+  },
+  "required": {
+   "TBD-DS01": "done",
+   "TBD-DS02": "done",
+   "TBD-DS03": "missing"
+  },
+  "evaluations": {
+   "internship": "unmet",
+   "industry_project": "met",
+   "ten_thousand_lines": "needs_check",
+   "gpa": "needs_check",
+   "registration": "needs_check",
+   "three_virtues": "unmet",
+   "english_writing": "needs_check"
+  },
+  "ready": false,
+  "total_earned": 60
+ },
+ "roadmap": {
+  "target": "2029-1",
+  "credits": 18,
+  "expect_success": true,
+  "why": "70학점 → 4개 학기 이상, 여유 1학기"
+ }
+}

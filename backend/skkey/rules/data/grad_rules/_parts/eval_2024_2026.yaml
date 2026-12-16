@@ -1,0 +1,9 @@
+required_courses:          # 전공코어 기초필수 (지침 제3조 제6호)
+  - {code: SWE2015, area: major_core, article: "졸업평가 지침(25.06.01) 제3조 제6호: 전공코어 기초필수 교과목(SWE2015 자료구조개론)을 이수해야 한다", source: dept_terms}
+  - {code: SWE2001, area: major_core, article: "졸업평가 지침(25.06.01) 제3조 제6호: 전공코어 기초필수 교과목(SWE2001 시스템프로그램)을 이수해야 한다", source: dept_terms}
+  - {code: SWE2016, area: major_core, article: "졸업평가 지침(25.06.01) 제3조 제6호: 전공코어 기초필수 교과목(SWE2016 알고리즘개론)을 이수해야 한다", source: dept_terms}
+  - {code: SWE3005, area: major_core, article: "졸업평가 지침(25.06.01) 제3조 제6호: 전공코어 기초필수 교과목(SWE3005 컴퓨터구조개론)을 이수해야 한다", source: dept_terms}
+evaluations:
+  - {id: internship, name: 인턴십, condition: {type: self_report, department_check: true, detail: "외부 기관 전일제 4주(주 4일) 이상 또는 시간제 160시간 이상, 교내 연구실 6개월 이상, 평가 60점 이상"}, article: "졸업평가 지침(25.06.01) 제3조 제3호, 제28~32조 인턴십", source: dept_terms}
+  - {id: industry_project, name: 산학협력프로젝트, condition: {type: any_course, courses: [SWE2028], exempt_note: "외국 국적 학생 면제"}, article: "졸업평가 지침(25.06.01) 제3조 제3호, 제33~34조 산학협력프로젝트 교과목(SWE2028) 1학점 이수", source: dept_terms}
+  - {id: ten_thousand_lines, name: 1만라인프로젝트, condition: {type: grade_courses, courses: [SWE3003, SWE3004, SWE3005, SWE3022, SWE3006], min_count: 2, min_grade: B, grade_rule_verified: false}, article: "졸업평가 지침(25.06.01) 제35~38조 1만라인프로젝트: 지정 과목 중 2과목 이상 B(3.0) 이상", source: dept_terms}
