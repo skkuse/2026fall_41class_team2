@@ -1,0 +1,54 @@
+{
+ "id": "c01",
+ "note": "2026 신입생, 이수 내역 없음",
+ "admission_year": 2026,
+ "records": [],
+ "evaluations": {},
+ "expected": {
+  "areas": {
+   "major_core": 21,
+   "major_adv": 33,
+   "major_lab": 2,
+   "major_total": 56,
+   "lib_leadership": 2,
+   "lib_classics": 3,
+   "lib_comm": 4,
+   "lib_creative": 3,
+   "lib_global": 4,
+   "lib_human": 3,
+   "lib_society": 3,
+   "lib_science": 18,
+   "liberal_total": 40,
+   "ds": 9,
+   "total": 130
+  },
+  "required": {
+   "SWE2015": "unknown",
+   "SWE2001": "unknown",
+   "SWE2016": "unknown",
+   "SWE3005": "unknown",
+   "TBD-DS01": "unknown",
+   "TBD-DS02": "unknown",
+   "TBD-DS03": "unknown"
+  },
+  "evaluations": {
+   "internship": "unmet",
+   "industry_project": "needs_check",
+   "ten_thousand_lines": "needs_check",
+   "gpa": "needs_check",
+   "registration": "needs_check",
+   "three_virtues": "unmet",
+   "intl_courses": "needs_check",
+   "english_writing": "needs_check",
+   "writing_required": "needs_check"
+  },
+  "ready": false,
+  "total_earned": 0
+ },
+ "roadmap": {
+  "target": "2030-2",
+  "credits": 18,
+  "expect_success": true,
+  "why": "130학점 → 8개 학기(2027-1~2030-2)"
+ }
+}

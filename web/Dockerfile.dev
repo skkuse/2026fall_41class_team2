@@ -1,0 +1,9 @@
+# 로컬 docker compose용 웹 개발 서버 (README 16.5). 운영 웹은 Vercel이 빌드한다.
+FROM node:22-alpine
+WORKDIR /app
+RUN corepack enable && corepack prepare pnpm@12.18.0 --activate
+COPY package.json pnpm-lock.yaml ./
+RUN pnpm install --frozen-lockfile
+COPY . .
+EXPOSE 5173
+CMD ["pnpm", "dev", "--host", "0.0.0.0", "--port", "5173"]

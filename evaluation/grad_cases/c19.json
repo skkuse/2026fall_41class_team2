@@ -1,0 +1,67 @@
+{
+ "id": "c19",
+ "note": "2026 학생이 코어 과목을 심화로 입력(입력한 영역대로 진단)",
+ "admission_year": 2026,
+ "records": [
+  {
+   "course_code": "SWE3004",
+   "credit": 3,
+   "area": "major_adv",
+   "semester": "2025-1"
+  },
+  {
+   "course_code": "SWE2015",
+   "credit": 3,
+   "area": "major_core",
+   "semester": "2025-1"
+  }
+ ],
+ "evaluations": {},
+ "expected": {
+  "areas": {
+   "major_core": 18,
+   "major_adv": 30,
+   "major_lab": 2,
+   "major_total": 50,
+   "lib_leadership": 2,
+   "lib_classics": 3,
+   "lib_comm": 4,
+   "lib_creative": 3,
+   "lib_global": 4,
+   "lib_human": 3,
+   "lib_society": 3,
+   "lib_science": 18,
+   "liberal_total": 40,
+   "ds": 9,
+   "total": 124
+  },
+  "required": {
+   "SWE2015": "done",
+   "SWE2001": "missing",
+   "SWE2016": "missing",
+   "SWE3005": "missing",
+   "TBD-DS01": "missing",
+   "TBD-DS02": "missing",
+   "TBD-DS03": "missing"
+  },
+  "evaluations": {
+   "internship": "unmet",
+   "industry_project": "unmet",
+   "ten_thousand_lines": "unmet",
+   "gpa": "needs_check",
+   "registration": "needs_check",
+   "three_virtues": "unmet",
+   "intl_courses": "needs_check",
+   "english_writing": "needs_check",
+   "writing_required": "needs_check"
+  },
+  "ready": false,
+  "total_earned": 6
+ },
+ "roadmap": {
+  "target": "2030-2",
+  "credits": 18,
+  "expect_success": true,
+  "why": "124학점 → 7개 학기, 조각 배치 여유 1학기"
+ }
+}

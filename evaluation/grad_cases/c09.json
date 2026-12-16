@@ -1,0 +1,75 @@
+{
+ "id": "c09",
+ "note": "2026 1학년 영역 단위 일부",
+ "admission_year": 2026,
+ "records": [
+  {
+   "credit": 2,
+   "area": "major_adv"
+  },
+  {
+   "credit": 2,
+   "area": "lib_leadership"
+  },
+  {
+   "credit": 4,
+   "area": "lib_comm"
+  },
+  {
+   "credit": 6,
+   "area": "lib_science"
+  },
+  {
+   "credit": 6,
+   "area": "ds"
+  }
+ ],
+ "evaluations": {},
+ "expected": {
+  "areas": {
+   "major_core": 21,
+   "major_adv": 31,
+   "major_lab": 2,
+   "major_total": 54,
+   "lib_leadership": 0,
+   "lib_classics": 3,
+   "lib_comm": 0,
+   "lib_creative": 3,
+   "lib_global": 4,
+   "lib_human": 3,
+   "lib_society": 3,
+   "lib_science": 12,
+   "liberal_total": 28,
+   "ds": 3,
+   "total": 110
+  },
+  "required": {
+   "SWE2015": "unknown",
+   "SWE2001": "unknown",
+   "SWE2016": "unknown",
+   "SWE3005": "unknown",
+   "TBD-DS01": "unknown",
+   "TBD-DS02": "unknown",
+   "TBD-DS03": "unknown"
+  },
+  "evaluations": {
+   "internship": "unmet",
+   "industry_project": "needs_check",
+   "ten_thousand_lines": "needs_check",
+   "gpa": "needs_check",
+   "registration": "needs_check",
+   "three_virtues": "unmet",
+   "intl_courses": "needs_check",
+   "english_writing": "needs_check",
+   "writing_required": "needs_check"
+  },
+  "ready": false,
+  "total_earned": 20
+ },
+ "roadmap": {
+  "target": "2030-1",
+  "credits": 18,
+  "expect_success": true,
+  "why": "110학점 → 7개 학기"
+ }
+}

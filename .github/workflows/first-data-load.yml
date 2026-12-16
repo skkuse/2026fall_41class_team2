@@ -1,0 +1,46 @@
+# 운영 DB를 처음 채울 때 한 번 손으로 실행한다 (backend/scripts/setup_local_data.sh에서 로컬 전용 단계를 뺀 것).
+# 졸업 규칙 적재 → 관심 분야 임베딩 → 링크 점검 → 학기·상시 수집 → 정리 → 학사 마감·추천 카드·지표.
+name: first-data-load
+on:
+  workflow_dispatch:
+    inputs:
+      semester:
+        description: "학기 (예: 2027-1)"
+        required: true
+        default: "2027-1"
+concurrency:
+  group: pipeline-first-data-load
+  cancel-in-progress: false
+jobs:
+  run:
+    if: vars.HOSTING_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      DATABASE_URL_PIPELINE: ${{ secrets.DATABASE_URL_PIPELINE }}
+      DATABASE_URL_AGENT: ${{ secrets.DATABASE_URL_AGENT }}
+      ICS_ENCRYPTION_KEY: ${{ secrets.ICS_ENCRYPTION_KEY }}
+      ANON_ID_SECRET: ${{ secrets.ANON_ID_SECRET }}
+      ADMIN_EMAILS: ${{ secrets.ADMIN_EMAILS }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      LLM_MODE: live
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - run: uv sync --frozen --all-extras --no-dev
+      - run: uv run python -m skkey.pipeline load-rules
+      - run: uv run python -m skkey.pipeline embed-interests
+      - run: uv run python -m skkey.pipeline links-check
+      - run: uv run python -m skkey.pipeline crawl --group=semester --semester "${{ inputs.semester }}"
+      - run: uv run python -m skkey.pipeline crawl --group=frequent
+      - run: uv run python -m skkey.pipeline process
+      - run: uv run python -m skkey.pipeline postings-close
+      - run: uv run python -m skkey.pipeline retention
+      - run: uv run python -m skkey.pipeline academic-tasks
+      - run: uv run python -m skkey.pipeline cards
+      - run: uv run python -m skkey.pipeline metrics

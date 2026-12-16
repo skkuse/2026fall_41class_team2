@@ -1,0 +1,27 @@
+# 용도별 모델 순서 (README 10.1). 제공사 이름은 이 모듈만 안다.
+provider: openai
+models:
+  # OpenAI 대시보드 Limits 화면에서 이 키로 쓸 수 있는 최신 mini/nano급 모델 ID로 바꾼다
+  small: "gpt-5-mini"
+  embedding: "text-embedding-3-small"
+embedding_dim: 768                 # dimensions=768로 요청하고, 받은 벡터를 L2 정규화해 저장한다
+# 추론 강도 (gpt-5 계열의 reasoning.effort: minimal·low·medium·high). 모델 기본값(medium)은 질문 이해 한 번에
+# 9~19초가 걸려 요청당 20초 제한(SRS 3.1.3)을 넘었다(2026-12-06 측정). 추론 모델이 아니면 이 항목을 지운다.
+reasoning_effort:
+  default: minimal
+  claim_check: low                 # 학생 정정 주장 판단은 조금 더 생각하게 둔다
+daily_budget:                      # 조교님이 알려 준 한도(금액·요청 수)의 80%로 정한다. 아래는 예시 값
+  generate_calls: 1000
+  embed_calls: 2000
+  usd: 1.00
+  cleanup_share: 0.5               # 정기 작업(cleanup)은 하루 예산의 50%까지만 [구현 결정]
+prices_per_1m_tokens:              # 대시보드의 가격표에서 옮긴다 (배포 전 확인)
+  small: {input: 0.25, output: 2.00}
+  embedding: {input: 0.02}
+purposes:
+  chat:            [small, code_text]
+  chat_understand: [small, rule_parser]
+  settings:        [small, raw_text]
+  rerank:          [small, embedding_rank]
+  claim_check:     [small, skip]
+  cleanup:         [small, mark_review]

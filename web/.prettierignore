@@ -1,0 +1,8 @@
+dist
+node_modules
+src/api/schema.d.ts
+public/mockServiceWorker.js
+pnpm-lock.yaml
+openapi.json
+playwright-report
+test-results

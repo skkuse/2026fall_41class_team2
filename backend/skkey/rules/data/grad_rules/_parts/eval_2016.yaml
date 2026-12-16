@@ -1,0 +1,2 @@
+evaluations:
+  - {id: research, name: 연구논문 또는 연구작품, condition: {type: self_report, department_check: true, detail: "1년 수행, 지도교수 심사 60점 이상, 발표회 발표(논문은 외부 학회 발표 증빙)"}, article: "졸업평가 지침(25.06.01) 제3조 제1호, 제6~24조 연구논문 또는 연구작품", source: dept_terms}

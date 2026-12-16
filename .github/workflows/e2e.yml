@@ -1,0 +1,54 @@
+# 손으로 실행: supabase start → 백엔드(AGENT_MODE=fake) → 웹 빌드 → Playwright (README 16.4)
+name: e2e
+on:
+  workflow_dispatch:
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.122.1  # 기본 버전은 supabase/config.toml의 새 항목을 읽지 못한다
+      - run: supabase start
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: 백엔드 시작
+        working-directory: backend
+        env:
+          AGENT_MODE: fake
+          LLM_MODE: fake
+          ADMIN_EMAILS: admin-e2e@g.skku.edu
+        run: |
+          uv sync --frozen --all-extras
+          DATABASE_URL_PIPELINE=postgresql://postgres:postgres@127.0.0.1:54322/postgres uv run python -m skkey.pipeline load-rules
+          DATABASE_URL_PIPELINE=postgresql://postgres:postgres@127.0.0.1:54322/postgres uv run python -m skkey.pipeline embed-interests
+          nohup uv run uvicorn skkey.main:app --port 8000 > ../backend.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:8000/health && break; sleep 1; done
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: web/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 웹 빌드·미리보기
+        working-directory: web
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install --with-deps chromium
+          pnpm build
+          nohup pnpm preview --port 5173 > ../web.log 2>&1 &
+          sleep 5
+      - name: Playwright
+        working-directory: web
+        run: pnpm e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-report
+          path: |
+            web/playwright-report
+            backend.log
+          retention-days: 7

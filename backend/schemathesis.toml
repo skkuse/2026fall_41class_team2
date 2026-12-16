@@ -1,0 +1,5 @@
+# Schemathesis 설정 (README 13 0단계: 위반 0건).
+# 스키마로 표현할 수 없는 업무 규칙(마감은 미래, 존재하지 않는 졸업 규정, 가져올 수 없는 .ics 주소 등)은
+# 문서화된 422(validation_error / ics_fetch_failed / roadmap_invalid)로 거절하므로 positive_data_acceptance에서 허용한다.
+[checks.positive_data_acceptance]
+expected-statuses = ["2xx", "401", "403", "404", "409", "422", "429"]

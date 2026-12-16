@@ -1,0 +1,12 @@
+node_modules
+dist
+*.local
+.env.local
+.env.*.local
+playwright-report
+test-results
+blob-report
+.vite
+coverage
+.vercel
+.env*
