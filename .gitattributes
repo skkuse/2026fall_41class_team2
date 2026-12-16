@@ -6,3 +6,7 @@
 *.yml text eol=lf
 *.yaml text eol=lf
 Dockerfile* text eol=lf
+
+# i-Campus 스냅숏은 원본 그대로(CRLF) 보관한다(시험이 CRLF를 기대).
+*.ics -text
+evaluation/deadlines/*.csv -text
