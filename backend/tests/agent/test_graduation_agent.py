@@ -281,6 +281,39 @@ async def test_llm_integer_matches_decimal_in_result() -> None:
     assert evs[-1].data.text_source == "llm" and evs[-1].data.text == text
 
 
+async def test_small_talk_with_unrelated_notice_gets_guide() -> None:
+    from skkey.llm.schemas import UnderstandOut
+
+    class SmallTalkLLM(ScriptedLLM):
+        async def generate_json(self, purpose, prompt, schema, budget=None):  # type: ignore[no-untyped-def]
+            if purpose == "chat_understand":
+                return UnderstandOut(
+                    intent="other",
+                    target_semester=None,
+                    credits_per_semester=None,
+                    course_code=None,
+                    course_name=None,
+                    claimed_area=None,
+                    honors=None,
+                    facts=[],
+                )
+            return await super().generate_json(purpose, prompt, schema, budget)
+
+    notice = {"doc_type": "notice", "text": "2026 동계 계절학기 안내", "source_url": "u", "score": 0.4}
+    evs = await run(make_agent(SmallTalkLLM("학교 자료에서 찾지 못했어요."), chunks=[notice]), "안녕")
+    assert evs[-1].data.text.startswith("안녕하세요! 저는 SKKEY 졸업요건 도우미")
+
+
+async def test_trailing_not_found_sentence_removed() -> None:
+    llm = ScriptedLLM("3품인증은 인성(필수)과 2개 품이 필요해요. 학교 자료에서 찾지 못했어요.")
+    evs = await run(make_agent(llm), "3품인증이 뭐야?")
+    assert evs[-1].data.text_source == "llm"
+    assert evs[-1].data.text == "3품인증은 인성(필수)과 2개 품이 필요해요."
+    toks = [e for e in evs if e.event == "token"]
+    shown = "".join(t.data.text for t in toks[-3:])
+    assert "찾지 못했" not in shown  # 화면에 다시 보낸 글에도 없다
+
+
 async def test_llm_saying_result_is_empty_replaced_by_code_text() -> None:
     evs = await run(
         make_agent(ScriptedLLM("결과가 비어 있어 제공할 정보가 없습니다.")), "졸업까지 뭐가 남았어?"
