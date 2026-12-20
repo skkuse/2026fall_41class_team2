@@ -3,6 +3,8 @@
 질문마다 첫 진행 상태(status), 결과(result), 끝(done 또는 error)까지 걸린 시간과 답을 만든 쪽(llm / code_text)을 잰다.
 - docker compose 안에서:  docker compose exec -e MAILPIT_URL=http://mail:8025 backend python scripts/chat_latency.py
 - 실제 모델로 재려면 .env에 OPENAI_API_KEY와 LLM_MODE=live를 두고 띄운다. 학생 한 명당 하루 질문 한도(CHAT_DAILY_LIMIT, 기본 20)에 주의.
+- 배포 사이트:  SKKEY_TOKEN=<로그인한 브라우저의 Authorization 토큰> python scripts/chat_latency.py --api https://skkey-api.onrender.com/api/v1
+  (토큰이 있으면 로그인 단계를 건너뛴다. 그 계정의 대화 기록과 하루 질문 수에 남는다.)
 """
 
 from __future__ import annotations
@@ -82,7 +84,7 @@ def main() -> None:
     p.add_argument("--label", default="", help="결과 표에 붙일 이름 (예: before, after)")
     args = p.parse_args()
 
-    tok = login(args.email)["access_token"]
+    tok = os.environ.get("SKKEY_TOKEN") or login(args.email)["access_token"]
     rows = []
     with httpx.Client(base_url=args.api, headers={"Authorization": f"Bearer {tok}"}, timeout=60) as c:
         for q in QUESTIONS:
