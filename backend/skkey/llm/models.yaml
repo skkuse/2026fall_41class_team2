@@ -2,13 +2,14 @@
 provider: openai
 models:
   # OpenAI 대시보드 Limits 화면에서 이 키로 쓸 수 있는 최신 mini/nano급 모델 ID로 바꾼다
-  small: "gpt-5-mini"
+  # gpt-5-mini가 OpenAI에서 지원 종료되어(2026-12-20 확인, 404) 같은 계열의 gpt-5.4-mini로 바꿨다
+  small: "gpt-5.4-mini"
   embedding: "text-embedding-3-small"
 embedding_dim: 768                 # dimensions=768로 요청하고, 받은 벡터를 L2 정규화해 저장한다
-# 추론 강도 (gpt-5 계열의 reasoning.effort: minimal·low·medium·high). 모델 기본값(medium)은 질문 이해 한 번에
+# 추론 강도 (reasoning.effort. gpt-5.4 계열은 none·low·medium·high·xhigh, minimal은 거부한다). 모델 기본값(medium)은 질문 이해 한 번에
 # 9~19초가 걸려 요청당 20초 제한(SRS 3.1.3)을 넘었다(2026-12-06 측정). 추론 모델이 아니면 이 항목을 지운다.
 reasoning_effort:
-  default: minimal
+  default: none                    # gpt-5-mini의 minimal에 해당
   claim_check: low                 # 학생 정정 주장 판단은 조금 더 생각하게 둔다
 daily_budget:                      # 조교님이 알려 준 한도(금액·요청 수)의 80%로 정한다. 아래는 예시 값
   generate_calls: 1000

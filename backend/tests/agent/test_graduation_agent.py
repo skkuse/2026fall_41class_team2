@@ -202,7 +202,7 @@ async def test_document_answer_keeps_notice_title_brackets() -> None:
 async def test_document_answer_not_found_gets_shortcut_hint() -> None:
     chunk = {"doc_type": "notice", "text": "셔틀버스 운행 안내", "source_url": "u", "score": 0.6}
     evs = await run(
-        make_agent(ScriptedLLM("학교 자료에서 찾지 못했어요."), chunks=[chunk]), "3품인증이 뭐야?"
+        make_agent(ScriptedLLM("학교 자료에서 찾지 못했어요."), chunks=[chunk]), "기숙사 신청 언제야?"
     )
     assert evs[-1].data.text_source == "code_text" and "바로가기" in evs[-1].data.text
 
@@ -214,8 +214,58 @@ async def test_low_relevance_documents_are_not_used() -> None:
             yield ""
 
     weak = {"doc_type": "notice", "text": "셔틀버스 운행 안내", "source_url": "u", "score": 0.30}
-    evs = await run(make_agent(NoExplainLLM(""), chunks=[weak]), "3품인증이 뭐야?")
+    evs = await run(make_agent(NoExplainLLM(""), chunks=[weak]), "기숙사 신청 언제야?")
     assert "학교 자료에서 찾지 못했어요" in evs[-1].data.text
+
+
+def test_rules_named_in_question() -> None:
+    from skkey.agent.graduation.graph import rules_named_in
+
+    rules = build_rules(2024)
+    ids = lambda m: [r.area for r in rules_named_in(m, rules)]  # noqa: E731
+    assert ids("3품인증이 뭐야?") == ["three_virtues"]
+    assert ids("3품 인증이 뭐야?") == ["three_virtues"]
+    assert ids("3품은 뭘 해야 돼?") == ["three_virtues"]
+    assert ids("1만라인프로젝트 조건이 뭐야?") == ["ten_thousand_lines"]
+    assert ids("장학금 신청 언제까지야?") == []
+
+
+async def test_named_rule_answered_from_grad_rules_when_llm_fails() -> None:
+    # 관계없는 공지가 관련도 기준을 넘어도, 질문에 나온 규정 문장으로 답한다
+    other = {
+        "doc_type": "notice",
+        "text": "생성형AI 위험성 찾기 이벤트 개최",
+        "source_url": "u",
+        "score": 0.4,
+    }
+    evs = await run(make_agent(ScriptedLLM(fail=True), chunks=[other]), "3품인증이 뭐야?")
+    text = evs[-1].data.text
+    assert evs[-1].data.text_source == "code_text"
+    assert "인성(필수)" in text and "p.122" in text and "생성형AI" not in text
+    cit = next(e for e in evs if e.event == "citation")
+    assert [c.rule_id for c in cit.data.items] == ["y2024.evaluation.three_virtues"]
+
+
+async def test_named_rule_llm_answer_kept() -> None:
+    llm = ScriptedLLM("3품인증은 인성품(필수)과 글로벌·창의·AI·인턴십 중 2개를 받아야 해요.")
+    evs = await run(make_agent(llm), "3품 인증이 뭐야?")
+    assert evs[-1].data.text_source == "llm" and "인성품" in evs[-1].data.text
+
+
+async def test_named_rule_not_found_reply_uses_rule_text() -> None:
+    evs = await run(make_agent(ScriptedLLM("학교 자료에서 찾지 못했어요.")), "3품인증이 뭐야?")
+    assert evs[-1].data.text_source == "code_text" and "인성(필수)" in evs[-1].data.text
+
+
+async def test_named_rule_lists_designated_courses() -> None:
+    evs = await run(make_agent(ScriptedLLM(fail=True)), "1만라인프로젝트 조건이 뭐야?")
+    assert "SWE3003" in evs[-1].data.text and "2과목 이상" in evs[-1].data.text
+
+
+async def test_llm_mentioning_chunks_replaced_by_code_text() -> None:
+    llm = ScriptedLLM("3품인증은 인성(필수)과 2개 품이 필요해요. 이 조각에는 기한이 없어요.")
+    evs = await run(make_agent(llm), "3품인증이 뭐야?")
+    assert evs[-1].data.text_source == "code_text" and "조각" not in evs[-1].data.text
 
 
 async def test_llm_saying_result_is_empty_replaced_by_code_text() -> None:
