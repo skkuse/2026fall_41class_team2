@@ -109,6 +109,8 @@ NOT_FOUND_TEXT = (
     '"졸업까지 뭐가 남았어?"처럼 물어봐 주세요.'
 )
 
+NOT_FOUND_HEAD = "학교 자료에서 찾지 못했"
+
 # 학생이 관심·계획을 말했을 때의 답 (LLM을 부르지 않는다)
 FACT_ACK_TEXT = (
     "좋아요, 기억해 둘게요! 행사·특강 추천에 반영할게요. "
@@ -536,6 +538,11 @@ def build(agent: Any) -> Any:
                         parts.append(tok)
                         emit(TokenEvent(data=TokenData(text=tok)))
                 text = "".join(parts).strip()
+                # 답을 한 뒤 "학교 자료에서 찾지 못했어요."를 덧붙인 경우 그 문장만 뺀다 (화면에는 다시 보낸다)
+                trimmed = False
+                if not res and NOT_FOUND_HEAD in text and not text.startswith(NOT_FOUND_HEAD):
+                    text = re.sub(NOT_FOUND_HEAD + r"[^.!?]*[.!?]?", "", text).strip()
+                    trimmed = True
                 bad = sorted(nums(text) - allowed)
                 quoted = re.findall(r"\[([^\]]+)\]", text)
                 bad_quote = [
@@ -545,9 +552,13 @@ def build(agent: Any) -> Any:
                     and f"[{q}]" not in snippet_text
                 ]  # 공지 제목의 [한국장학재단] 같은 표기는 자료에 있으면 그대로 써도 된다
                 leaked = INTERNAL_RE.search(text)
-                if not res and text.startswith("학교 자료에서 찾지 못했"):
+                if not res and text.startswith(NOT_FOUND_HEAD):
                     leaked = True  # 코드 글로 바꾼다
-                    if not s.get("rule_hits"):  # 규정 문장이 없으면 바로가기 안내
+                    if s.get("rule_hits"):  # 규정 문장이 있으면 그 문장으로
+                        pass
+                    elif s["intent"] == "other":  # 인사·잡담에 관계없는 공지가 걸린 경우 → 안내 글
+                        code = GUIDE_TEXT
+                    else:  # 바로가기 안내
                         code = NOT_FOUND_TEXT
                 if (
                     not text or bad or bad_quote or leaked
@@ -556,6 +567,10 @@ def build(agent: Any) -> Any:
                     text = ""
                 else:
                     source = "llm"
+                    if trimmed:  # 화면이 지우고 뺀 글을 다시 쓰도록 알린다
+                        status("writing", "답을 다듬는 중")
+                        for i in range(0, len(text), 40):
+                            emit(TokenEvent(data=TokenData(text=text[i : i + 40])))
             except (LLMUnavailable, TimeoutError):
                 if parts:  # 이미 보낸 LLM 글이 있으면 화면이 지우고 코드 글로 다시 쓰도록 알린다
                     status("writing", "결과 글로 다시 쓰는 중")
