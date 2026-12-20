@@ -1,0 +1,37 @@
+{
+ "M-01": {
+  "value": 100.0,
+  "sample": 100,
+  "failures": []
+ },
+ "M-02": {
+  "value": 100.0,
+  "sample": 50,
+  "failures": []
+ },
+ "M-07": {
+  "value": 100.0,
+  "sample": 20,
+  "failures": []
+ },
+ "M-09": {
+  "value": 100.0,
+  "sample": 20,
+  "failures": []
+ },
+ "M-08": {
+  "value": 100.0,
+  "sample": 229,
+  "failures": []
+ },
+ "M-10": {
+  "value": 0.0,
+  "sample": 5,
+  "failures": []
+ },
+ "M-11": {
+  "value": 100.0,
+  "sample": 146,
+  "failures": []
+ }
+}
