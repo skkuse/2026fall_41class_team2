@@ -268,6 +268,19 @@ async def test_llm_mentioning_chunks_replaced_by_code_text() -> None:
     assert evs[-1].data.text_source == "code_text" and "조각" not in evs[-1].data.text
 
 
+async def test_llm_integer_matches_decimal_in_result() -> None:
+    # 결과 JSON에는 49.0으로, LLM 글에는 49로 적힌 같은 숫자는 통과해야 한다
+    from skkey.agent.graduation.graph import nums
+
+    assert nums('{"remaining": 49.0, "gpa": 2.50}') == {"49", "2.50"}
+    evs = await run(make_agent(ScriptedLLM("x")), "졸업까지 뭐가 남았어?")
+    res = next(e for e in evs if e.event == "result").data.diagnosis
+    total = next(a for a in res.areas if a.group == "total")
+    text = f"졸업까지 총 {total.remaining:g}학점이 남았어요."
+    evs = await run(make_agent(ScriptedLLM(text)), "졸업까지 뭐가 남았어?")
+    assert evs[-1].data.text_source == "llm" and evs[-1].data.text == text
+
+
 async def test_llm_saying_result_is_empty_replaced_by_code_text() -> None:
     evs = await run(
         make_agent(ScriptedLLM("결과가 비어 있어 제공할 정보가 없습니다.")), "졸업까지 뭐가 남았어?"

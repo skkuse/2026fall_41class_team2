@@ -51,6 +51,11 @@ DEFAULT_CREDITS = 18
 NUM_RE = re.compile(r"\d+(?:\.\d+)?")
 
 
+def nums(text: str) -> set[str]:
+    """글 속 숫자 집합. 결과 JSON의 49.0과 LLM 글의 49가 같은 숫자로 비교되도록 끝의 .0은 뗀다."""
+    return {re.sub(r"\.0+$", "", n) for n in NUM_RE.findall(text)}
+
+
 class State(TypedDict, total=False):
     ctx: StudentContext
     transcript: Transcript
@@ -497,15 +502,13 @@ def build(agent: Any) -> Any:
         else:
             code = ct.compose(res, names)
         snippet_text = " ".join(str(x.get("text", "")) for x in s["snippets"])
-        allowed = set(
-            NUM_RE.findall(
-                json.dumps(res, ensure_ascii=False)
-                + json.dumps([c.model_dump() for c in cits], ensure_ascii=False)
-            )
+        allowed = nums(
+            json.dumps(res, ensure_ascii=False)
+            + json.dumps([c.model_dump() for c in cits], ensure_ascii=False)
         )
-        allowed |= set(NUM_RE.findall(code)) | set(NUM_RE.findall(s["message"]))
+        allowed |= nums(code) | nums(s["message"])
         # 학교 자료에 적힌 숫자(학번, 날짜 등)는 그 자료로 답할 때 써도 된다
-        allowed |= set(NUM_RE.findall(snippet_text))
+        allowed |= nums(snippet_text)
         text, source = "", "code_text"
         if res:  # 진단·로드맵·정정 결과 설명
             prompt = Prompt(
@@ -533,7 +536,7 @@ def build(agent: Any) -> Any:
                         parts.append(tok)
                         emit(TokenEvent(data=TokenData(text=tok)))
                 text = "".join(parts).strip()
-                bad = [n for n in NUM_RE.findall(text) if n not in allowed]
+                bad = sorted(nums(text) - allowed)
                 quoted = re.findall(r"\[([^\]]+)\]", text)
                 bad_quote = [
                     q
