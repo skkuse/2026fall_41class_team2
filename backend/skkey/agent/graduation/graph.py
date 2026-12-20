@@ -65,6 +65,7 @@ class State(TypedDict, total=False):
     needs_check: list[NeedsCheckItem]
     proposals: list[MemoryUpdate]
     snippets: list[dict[str, Any]]
+    rule_hits: list[str]  # 질문에 이름이 나온 평가 항목 규정의 rule_id
     text: str
     text_source: str
     done: bool
@@ -84,7 +85,7 @@ GUIDE_TEXT = (
 
 # LLM 글에 이 말이 있으면 지시문·내부 자료가 새어 나온 것으로 보고 코드 글로 바꾼다
 INTERNAL_RE = re.compile(
-    r"json|citations?|infeasible|needs_check|snippets?|검색 조각|결과가 비어|결과가 없어|주어진 자료|입력 자료|구성요소|지시문",
+    r"json|citations?|infeasible|needs_check|snippets?|조각|결과가 비어|결과가 없어|주어진 자료|입력 자료|구성요소|지시문",
     re.IGNORECASE,
 )
 
@@ -125,6 +126,35 @@ def useful_facts(slots: dict[str, Any] | None, message: str) -> list[str]:
         if any(w[: max(2, len(w) - 1)].lower() in msg for w in words):
             kept.append(f)
     return kept
+
+
+def rules_named_in(message: str, rules: list[GradRule]) -> list[GradRule]:
+    """질문에 이름이 나온 평가 항목 규정 (예: "3품인증이 뭐야?" → 3품인증).
+
+    이런 항목은 졸업 규정 YAML에 조건과 조항이 있어, 학교 자료 검색보다 정확하다.
+    띄어쓰기는 무시하고, 이름 끝의 "인증"은 빼고도 찾는다("3품 인증", "3품").
+    """
+    msg = re.sub(r"\s+", "", message)
+    hits: list[GradRule] = []
+    for r in rules:
+        if r.kind != "evaluation":
+            continue
+        name = re.sub(r"\s+", "", str(r.detail.get("name", "")))
+        if any(len(k) >= 2 and k in msg for k in {name, name.removesuffix("인증")}):
+            hits.append(r)
+    return hits
+
+
+def rule_text(r: GradRule, courses: dict[str, str] | None = None) -> str:
+    """평가 항목 규정을 학생에게 보일 한 문장으로 (LLM 없이 쓰는 답, LLM에 주는 자료 조각)."""
+    name = str(r.detail.get("name", r.area))
+    cond = r.detail.get("condition") or {}
+    detail = str(cond.get("detail") or "")
+    if cond.get("courses"):  # 지정 과목 성적 조건 (예: 1만라인프로젝트)
+        names = ", ".join(f"{c}({(courses or {}).get(c, c)})" for c in cond["courses"])
+        detail = f"지정 과목 {names} 중 {cond.get('min_count', 1)}과목 이상 {cond.get('min_grade', '')} 이상"
+    head = f"{name}: {detail}" if detail else name
+    return f"{head} (근거: {r.article})"
 
 
 def emit(ev: AgentEvent) -> None:
@@ -196,6 +226,7 @@ def build(agent: Any) -> Any:
             "citations": [],
             "needs_check": [],
             "snippets": [],
+            "rule_hits": [],
         }
 
     async def ask_missing(s: State) -> State:
@@ -341,11 +372,22 @@ def build(agent: Any) -> Any:
         except Exception:  # noqa: BLE001
             snippets = []
         snippets = [x for x in snippets if float(x.get("score") or 0) >= SNIPPET_MIN_SCORE]
-        return {"snippets": snippets}
+        # 질문에 나온 평가 항목(3품인증 등)은 졸업 규정을 맨 앞 조각으로 둔다
+        hits = rules_named_in(s["message"], s["rules"])
+        rule_snips = [
+            {
+                "doc_type": "grad_rule",
+                "text": rule_text(r, course_names(s["rules"])),
+                "source_url": r.source_url,
+                "score": 1.0,
+            }
+            for r in hits
+        ]
+        return {"snippets": rule_snips + snippets, "rule_hits": [r.rule_id for r in hits]}
 
     def citations_for(s: State) -> list[Citation]:
         by_id = {r.rule_id: r for r in s["rules"]}
-        ids: list[str] = []
+        ids: list[str] = list(s.get("rule_hits") or [])
         d = s.get("diagnosis")
         if d is not None:
             ids += [a.rule_id for a in d.areas if a.remaining > 0 or not a.condition_met]
@@ -442,6 +484,8 @@ def build(agent: Any) -> Any:
         if s["intent"] in ("question", "other") and not res:
             if ack:
                 code = FACT_ACK_TEXT
+            elif s.get("rule_hits"):  # 졸업 규정 문장만 쓴다 (공지 앞부분을 잘라 붙이지 않는다)
+                code = " ".join(x["text"] for x in s["snippets"][: len(s["rule_hits"])])
             elif s["snippets"]:
                 code = "학교 자료에서 찾은 내용입니다: " + " / ".join(
                     x["text"][:120].replace("\n", " ") for x in s["snippets"][:2]
@@ -499,7 +543,9 @@ def build(agent: Any) -> Any:
                 ]  # 공지 제목의 [한국장학재단] 같은 표기는 자료에 있으면 그대로 써도 된다
                 leaked = INTERNAL_RE.search(text)
                 if not res and text.startswith("학교 자료에서 찾지 못했"):
-                    code, leaked = NOT_FOUND_TEXT, True  # 바로가기 안내가 붙은 코드 글로 바꾼다
+                    leaked = True  # 코드 글로 바꾼다
+                    if not s.get("rule_hits"):  # 규정 문장이 없으면 바로가기 안내
+                        code = NOT_FOUND_TEXT
                 if (
                     not text or bad or bad_quote or leaked
                 ):  # 숫자·인용·내부 용어 검사 실패 → 화면이 덮어쓰도록 다시 보냄
