@@ -177,6 +177,30 @@ flowchart TB
 4. **LLM을 실시간으로 부르는 곳은 두 곳뿐이다.** 졸업요건 채팅과 설정 글 저장. 나머지는 코드로 계산하거나 정기 작업이 미리 만든다.
 5. **인터페이스 뒤에 숨긴다.** API ↔ Agent는 `contracts/`의 `AgentFacade`로만 연결되고, `AGENT_MODE` 하나로 같은 컨테이너(`inprocess`), 대역(`fake`), 별도 서버(`remote`)를 바꾼다. LLM 제공사는 `llm/models.yaml`만 고치면 바뀐다.
 
+### 졸업요건 채팅 흐름 (LangGraph)
+
+졸업요건 채팅은 `backend/skkey/agent/graduation/graph.py`의 LangGraph 그래프로 처리한다. 실선은 항상 거치는 단계, 점선은 질문 의도와 결과에 따라 고르는 단계다. 진단·로드맵·검증은 규칙 엔진이 계산하고, LLM은 질문 이해(`understand`), 과목 인정 판단(`claim`), 설명 쓰기(`explain`)에 쓴다.
+
+```mermaid
+flowchart TD
+    Q([질문]) --> U["understand<br/>의도·목표 학기 추출"]
+    U --> AM["ask_missing<br/>학번·이수 내역·목표 학기 확인"]
+    AM -.->|"빠진 정보: 되묻기"| DONE([답변])
+    AM -.->|"규정 데이터 없는 학번"| UN["unsupported<br/>지원 학번 안내"]
+    AM -.->|"과목 인정 질문"| CL["claim<br/>과목 영역 대조"]
+    AM -.->|"진단·로드맵·추천 과목"| DG["diagnose<br/>규칙 엔진 진단"]
+    AM -.->|"그 밖의 질문"| RT["retrieve<br/>규정 문장·공지 검색"]
+    CL -.->|"규정과 일치"| DG
+    CL -.->|"그 외"| EX
+    DG -.->|"로드맵·추천 과목"| RM["roadmap<br/>로드맵 생성 + 검증기"]
+    DG -.->|"진단만"| EX
+    RM --> EX
+    RT --> EX["explain<br/>LLM 설명 → 숫자·조항·내부 용어 검사<br/>실패·16초 초과 시 코드가 쓴 글"]
+    EX --> PM["propose_memory<br/>기억 제안"]
+    PM --> DONE
+    UN --> DONE
+```
+
 ### 데이터와 보안
 
 | DB 로그인 | 쓰는 곳 | 권한 |
